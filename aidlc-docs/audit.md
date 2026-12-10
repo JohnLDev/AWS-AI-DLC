@@ -664,3 +664,27 @@ Plano aprovado"
 **AI Response**: Skipped the Android build and Appium validation (JDK 17 install) and the wait for the e2e-native CI run. Aborted the investigate workflow wf_471c544476e38e0c. Marked steps 30 and 31 in the plan, with Android recorded as pending in code-summary.md and aidlc-state.md. Committed the documentation and pushed. Presented the U2 "Code Generation Complete" message with the two standard options.
 **Context**: CONSTRUCTION - U2 Cadastro e credenciais - Code Generation, Step 14 (completion message). Awaiting explicit approval.
 ---
+## Construction - U2 Cadastro e credenciais - Code Generation Approval
+**Timestamp**: 2026-12-10T16:00:00Z
+**User Input**: "Aprovado"
+**AI Response**: U2 code generation approved (Android build and Appium on Android remain pending, recorded in code-summary.md and aidlc-state.md). Marked U2 as Approved in aidlc-state.md and started U3 KYC e notificação, Functional Design (planning).
+**Context**: CONSTRUCTION - U2 complete. Next: U3 Functional Design.
+---
+## Construction - U3 KYC e notificação - Functional Design Questions
+**Timestamp**: 2026-12-10T16:20:00Z
+**User Input**: (none, continuing after the U2 approval)
+**AI Response**: Read the U3 unit definition, stories KYC-01 to KYC-08 and NOT-01 and NOT-02, FR-07 to FR-11 and FR-16, and the C3, C4 and C6 method sketches. Checked the Didit documentation for webhook statuses, the decision object (only on Approved, Declined, In Review and Abandoned), vendor_data and the X-Signature-V2 canonical JSON. Created aidlc-docs/construction/plans/u3-kyc-functional-design-plan.md with 16 questions (status mapping, correlation, mock levels and timing, state finality, retry deadline, session replacement, reconciliation scope, 24 h stuck, NFC, Didit credentials, push tokens, push triggers, permission timing, waiting screen refresh, data kept) and a list of assumed decisions. Asked the user to answer the [Answer]: tags.
+**Context**: CONSTRUCTION - U3 KYC e notificação - Functional Design, Step 3 (waiting for answers).
+---
+## Construction - U3 KYC e notificação - Functional Design Answers and Clarifications
+**Timestamp**: 2026-12-10T16:45:00Z
+**User Input**: "Respondidas" (answers in u3-kyc-functional-design-plan.md: Q1 A; Q2 A; Q3 "A, porém eu tenho as credenciais e preciso configura-las de forma segura"; Q4 A; Q5 A; Q6 A; Q7 A; Q8 a; Q9 A; Q10 A; Q11 B; Q12 B; Q13 A; Q14 B; Q15 A; Q16 A)
+**AI Response**: Read the 16 answers. No contradictions between them, but three points were left open: where the Didit credentials are kept and how to avoid leaking them (Q3 and Q11), how the real Didit is exercised without a public URL (Q11 B mixed a tunnel and polling), and the push token rules implied by Q12 B and Q14 B (replacement, shared device, re-registration, logout). Created u3-kyc-functional-design-clarification-questions.md with 3 questions and a warning not to paste the keys in chat or versioned files. A first draft of that file had "A" written in the answer fields by mistake; the fields were blanked so that only the user answers.
+**Context**: CONSTRUCTION - U3 KYC e notificação - Functional Design, Step 3 (clarifications pending).
+---
+## Construction - U3 KYC e notificação - Functional Design Artifacts Generated
+**Timestamp**: 2026-12-10T17:30:00Z
+**User Input**: "Feito, configurado as envs" (Didit credentials set in services/backend/.env by the user, file not read by the assistant); then "1. B / 2. A / 3. a" for the three clarification questions (1 B: no secret scanning in the pipeline now, deferred to U1b; 2 A: real Didit result only by polling, webhook by automated tests with generated signatures; 3 A: one push token per account, moved to the last account that registers it, removed on logout).
+**AI Response**: Told the user the variable names (DIDIT_API_KEY, DIDIT_WEBHOOK_SECRET, DIDIT_WORKFLOW_ID) and, after checking the Didit help pages, where to find each in the Business Console (Developers, API keys; Developers, Webhooks, Reveal; Identity verification, Workflows) and which workflow blocks to enable (ID document, liveness, face match, NFC off, published). Recorded the clarification answers. Generated aidlc-docs/construction/u3-kyc/functional-design/{business-logic-model,business-rules,domain-entities,frontend-components}.md. Main decisions: state machine with APROVADA final and NEGADA only reopened by a retry; one active session per account with supersession; webhook verification order (rate limit, 1 MB raw body, 300 s timestamp, V2 canonical JSON and raw signatures, constant time); polling of unfinished sessions after 15 min, 24 h give-up with a Validar de novo path that does not spend a retry, 7 d limit for EM_ANALISE; two mock levels (FLAG_KYC_MOCK replaces the Didit decision, ADAPTER_KYC=mock needs no network); retry deadline in calendar months from the last NEGADA in the history with a seconds override only in local and workshop; push only when leaving EM_ANALISE with a fixed text; new nextStep DECLINED_CAN_RETRY; migration 003 with kyc_sessions, kyc_processed_events and push_tokens, no new columns in accounts. Added a pending-dependencies note (EAS projectId, APNs, FCM for real push) and the Gitleaks deferral to aidlc-state.md.
+**Context**: CONSTRUCTION - U3 KYC e notificação - Functional Design, Step 7 (completion message presented, awaiting approval).
+---
