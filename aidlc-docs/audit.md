@@ -772,3 +772,15 @@ Plano aprovado"
 **AI Response**: Step 24: 19 integration tests with PostgreSQL (signed webhook for the 3 results, concurrency, SKIP LOCKED, outbox and push). Steps 25 to 28: expo-notifications, expo-device and expo-camera installed; Didit plugin without NFC; features/kyc (api, routeForNextStep, useAccount, KycProvider, AccountGate, start flow, adapters), screens start, waiting, in-review, declined and home; 95 app tests passing. Step 29: Appium scenarios in e2e/native/specs/kyc.e2e.ts and run-e2e.sh now starts the worker with ADAPTER_KYC=mock. Step 30: README, code-summary.md and canonical-order wording fixed. Step 31: prettier, lint, typecheck, tests (shared 92, backend 366, app 95, coverage above 80 percent) and integration (44) passed; pushed to main (27b522a). On the user's request the iOS Appium run was cancelled. A build for the connected iPhone was attempted (Team ID F6J9VF9DGJ, mock API at 172.24.92.133:3000) but the device stayed in "connecting" because Developer Mode was not enabled; the user chose to skip it. services/backend/.env was not opened and kyc:smoke was not run.
 **Context**: CONSTRUCTION - U3 KYC e notificação - Code Generation complete, pending pipeline result and approval.
 ---
+## Construction - U3 KYC e notificação - Code Generation Approval
+**Timestamp**: 2026-12-10T22:45:00Z
+**User Input**: "continue"
+**AI Response**: U3 Code Generation approved (pipeline pr green on d095687). Pending items carried forward: Android, iOS Appium with the new native modules, device build, npm run kyc:smoke (needs authorization), real push credentials. Starting U4 Acesso, Functional Design.
+**Context**: CONSTRUCTION - U4 Acesso - Functional Design start.
+---
+## Construction - U4 Acesso - Functional Design Plan Prompt
+**Timestamp**: 2026-12-10T23:00:00Z
+**User Input**: (none, plan presented after the U3 approval)
+**AI Response**: Read AUT-01 to AUT-06, FR-12 to FR-15, component-methods C5 and the existing auth code (IdentityProvider without refresh and revoke, jwt authenticator, app client with refresh). Created aidlc-docs/construction/plans/u4-acesso-functional-design-plan.md with 11 questions (lockout level decay, locked response, unknown CPF timing, login rate limits, refresh reuse, login response body, offline logout, home endpoint and first name, logout button placement, CPF storage, forgot password scope) and 10 decisions taken without asking. Asked the user to fill the [Answer]: tags.
+**Context**: CONSTRUCTION - U4 Acesso - Functional Design, awaiting answers.
+---

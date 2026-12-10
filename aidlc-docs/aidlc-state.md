@@ -3,7 +3,7 @@
 ## Project Information
 - **Project Type**: Greenfield
 - **Start Date**: 2026-12-09T14:14:39Z
-- **Current Stage**: CONSTRUCTION - U3 KYC e notificação - Code Generation complete, awaiting approval (31 of 31 steps; iOS Appium, device build and kyc:smoke not run)
+- **Current Stage**: CONSTRUCTION - U4 Acesso - Functional Design (planning)
 
 ## Workspace State
 - **Existing Code**: No
@@ -63,7 +63,7 @@
 | U1 Plataforma (local) | Approved | Approved | Approved | Partial (AWS deferred to U1b) | Approved |
 | U1b Infraestrutura AWS | n/a | n/a | n/a | Pending (7 questions) | Pending |
 | U2 Cadastro e credenciais | Approved | Approved | Approved | Approved (resources created by U1b) | Approved (Android pending) |
-| U3 KYC e notificação | Approved | Approved | Approved | Approved (resources created by U1b) | Awaiting approval (Android, iOS Appium, device build and kyc:smoke pending) |
+| U3 KYC e notificação | Approved | Approved | Approved | Approved (resources created by U1b) | Approved (Android, iOS Appium, device build and kyc:smoke pending) |
 | U4 Acesso | Pending | Pending | Pending | Pending | Pending |
 
 ## Local Prerequisites
