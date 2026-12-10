@@ -235,6 +235,11 @@ A conta aprovada chega a uma tela simples de boas-vindas.
   - transições de status da conta
   - regra do mock por dígito
   - idempotência do webhook
+- **NFR-TST-07:** os fluxos do app têm automação de interface **nativa com Appium** (XCUITest no iOS, UiAutomator2 no Android, cliente WebdriverIO), sobre os builds de Release, usando os `testID`.
+  - **Execução:** o Android roda a cada PR. O iOS roda no merge para a `main` e por acionamento manual.
+  - **Escopo:** cada unidade com telas (U2, U3, U4) entrega os cenários das suas histórias.
+  - **Limite:** a prova de vida da Didit exige câmera real e continua no e2e manual em aparelho (NFR-TST-03).
+  - *(Acrescentado em 2026-12-10 a pedido do usuário. O Playwright foi considerado e substituído pelo Appium, opção A.)*
 - **NFR-TST-06:** o CI bloqueia o merge se falhar lint, typecheck, testes (com o limite de cobertura e PBT com seed registrada) ou `terraform validate`.
 
 ---

@@ -1,4 +1,4 @@
-import { loadConfig } from '../src/platform/config';
+import { loadDatabaseConfig } from '../src/platform/config';
 import { createDatabase, createPool } from '../src/platform/db/database';
 
 /**
@@ -20,7 +20,7 @@ export function parseArgs(argv: string[]): { operator: string; ids: string[] } {
 
 async function main(): Promise<void> {
   const { operator, ids } = parseArgs(process.argv.slice(2));
-  const config = await loadConfig({ ...process.env, SERVICE_NAME: 'worker' });
+  const config = await loadDatabaseConfig();
   const db = createDatabase(
     createPool({ ...config.database, poolMax: 1, applicationName: 'kyc-outbox-reprocess' }),
   );

@@ -137,10 +137,10 @@ F6. Através de CPF e senha, começamos o fluxo com a autenticação do usuário
 
 ## User Stories - Planning Answers
 **Timestamp**: 2026-12-09T17:20:00Z
-**User Input**: "1- Épico por funcionalidade  
-2- Conceito S.M.A.R.T  
-3- Gherkin  
-4- Todas sugeridas  
+**User Input**: "1- Épico por funcionalidade
+2- Conceito S.M.A.R.T
+3- Gherkin
+4- Todas sugeridas
 5- Deixar em seções separadas no "card"
 
 6- Critérios negativos
@@ -191,9 +191,9 @@ C3. Está bom"
 
 ## User Stories - Estimates Extended
 **Timestamp**: 2026-12-09T18:30:00Z
-**User Input**: "Inclua nas estimativas: 
+**User Input**: "Inclua nas estimativas:
 
- 
+
 
 infraestrutura em Terraform (VPC, ECS com blue/green, RDS Multi-AZ, ALB, Cognito)
 CI/CD
@@ -577,4 +577,72 @@ Plano aprovado"
 **AI Response**: Pushed main to https://github.com/JohnLDev/AWS-AI-DLC (public). First pipeline run failed at typecheck: in a clean checkout packages/shared had no dist, so the backend could not resolve @kyc/shared types. Fixed by building packages/shared before the workspace typecheck (root package.json), committed and pushed; pipeline run 48548323077 passed both quality and security jobs. Dependabot opened update PRs (left untouched for the user to review).
 **Context**: CONSTRUCTION - U2 Cadastro e credenciais - Code Generation Part 1 (approval pending).
 
+---
+
+## Construction - U2 Cadastro e credenciais - Frontend Test Automation
+**Timestamp**: 2026-12-10T13:10:00Z
+**User Input (sequence, verbatim)**: "Está previsto automação de testes no frontend do app?" / "Vamos contemplar automação com playwright no plano"
+**AI Response**: Explained current coverage (Jest and React Native Testing Library, testIDs) and the open e2e tooling. Confirmed with sources that Playwright does not drive native iOS or Android apps. Added Playwright on the Expo web build (react-native-web) to the U2 code generation plan (new Part H, steps 26 to 29: web target with in-memory secure-store and a web stub of the Didit adapter, e2e/web package with Chromium and WebKit, onboarding scenarios mapped to the stories, axe accessibility checks, CI job e2e-web as required check); documentation and validation renumbered to steps 30 and 31. Added NFR-TST-07 to requirements.md and updated tech-env.md. Plan approval still pending.
+**Context**: CONSTRUCTION - U2 Cadastro e credenciais - Code Generation Part 1 (approval pending).
+
+---
+
+## Construction - U2 Cadastro e credenciais - Appium Question
+**Timestamp**: 2026-12-10T13:20:00Z
+**User Input**: "e se trocarmos o platwright pelo appium"
+**AI Response**: Compared Appium (native app automation through XCUITest and UiAutomator2, Appium 3.x, WebdriverIO client) with Playwright on the Expo web build: coverage, setup, CI cost, flakiness, local prerequisites (JDK 17 missing for Android). Presented options (replace, combine, keep) and asked for a decision. Plan not changed yet; plan approval still pending.
+**Context**: CONSTRUCTION - U2 Cadastro e credenciais - Code Generation Part 1 (approval pending).
+
+---
+
+## Construction - U2 Cadastro e credenciais - Appium Chosen
+**Timestamp**: 2026-12-10T13:30:00Z
+**User Input**: "A"
+**AI Response**: Replaced Playwright with Appium in the U2 code generation plan (Part H, steps 26 to 29): e2e/native package with Appium 4.1.0, xcuitest 13.9.1, uiautomator2 10.7.1, WebdriverIO 10.2.0 (versions checked; Appium 4 supports Node 26); Release build scripts for iOS simulator (ad hoc signing) and Android emulator; onboarding scenarios including resume after app restart and secure storage checks; workflow e2e-native.yml with Android on every PR (Ubuntu, KVM emulator) and iOS on merge to main (macOS). Updated NFR-TST-07, tech-env.md and aidlc-state.md (JDK 17 local prerequisite). Asked for plan approval.
+**Context**: CONSTRUCTION - U2 Cadastro e credenciais - Code Generation Part 1 (approval pending).
+
+---
+
+## Construction - U2 Cadastro e credenciais - Code Generation Plan Approval
+**Timestamp**: 2026-12-10T13:35:00Z
+**User Input**: "Aprovado"
+**AI Response**: Code generation plan approved (31 steps, Appium for native UI automation). Started Part 2. JDK 17 still missing locally, so Android build and Android Appium runs may not be verifiable.
+**Context**: CONSTRUCTION - U2 Cadastro e credenciais - Code Generation, Step 8.
+
+---
+## Construction - U2 Cadastro e credenciais - Backend Tests (Steps 19 to 21)
+**Timestamp**: 2026-12-10T15:30:00Z
+**User Input**: (none, continuing the approved plan)
+**AI Response**: Wrote unit tests for use cases, auth adapters and HTTP routes (u2-registration, u2-account, u2-auth, u2-http), updated config tests for the new startup rules, property tests (phone code lifecycle against a model with fc.commands, R-PHN-05 next request, limiter exact acceptance and distinct items, consent record hash round trip, determinism and sensitivity, draft step) and PostgreSQL integration tests (migration and seeded hashes, immutability triggers, full HTTP flow with JWT and DB proof, concurrent CPF, identity reconciliation with failure alarm, atomic rate limit, draft cleanup). The limiter property test found a bug: a CPF rejected by the distinct-CPF limit passed on the second try because it stayed marked as seen. Fixed by adding RateLimitStore.forget and removing the mark on rejection (R-RL-02). Results: 124 unit/property tests pass, coverage 95.3% statements / 87.3% branches; 25 integration tests pass against PostgreSQL 18.7; typecheck, lint and prettier pass.
+**Context**: CONSTRUCTION - U2 Cadastro e credenciais - Code Generation Part 2, Steps 19 to 21 done.
+---
+## Construction - U2 Cadastro e credenciais - App (Steps 22 to 25)
+**Timestamp**: 2026-12-10T17:00:00Z
+**User Input**: (none, continuing the approved plan)
+**AI Response**: Installed react-hook-form 7.93.0, @hookform/resolvers 7.0.13 and zod 4.6.7 in the app. Added ApiProvider, AppProviders and apiBaseUrl (EXPO_PUBLIC_API_URL, with 10.0.2.2 on Android and localhost on iOS by default). Wrote features/onboarding: API client, U2 error messages, OnboardingProvider (draft via TanStack Query, password and phone-code info in memory only, DRAFT_NOT_FOUND returns to welcome), useSubmit, shared step UI with progress bar and testIDs, and the screens resume, personal-data, address, phone, phone-code, password and consents. Wired navigation: welcome actions, resume redirect, provisional kyc/start (U3) and sign-in (U4) screens. Tests use the real routes through expo-router renderRouter with a fake backend built on the shared schemas: full flow, CPF validation and masks, underage, CPF already registered, back without losing data, wrong code and resend after 60 s, weak and breached password, single consent, resume, restart, expired draft, reopened app without password, accessibility labels. 40 app tests pass (95.1% lines); typecheck, lint and prettier pass.
+**Context**: CONSTRUCTION - U2 Cadastro e credenciais - Code Generation Part 2, Steps 22 to 25 done.
+---
+## Construction - U2 Cadastro e credenciais - User Question During Validation
+**Timestamp**: 2026-12-10T15:05:00Z
+**User Input**: "Todos os testes já passaram porque está sendo reexecutado?"
+**AI Response**: Explained that the 11 iOS Appium scenarios passed, but the documentation screenshot showed the "Voltar" button under the iOS status bar. StepScreen now applies the safe-area insets. Because the Release .app embeds the JS bundle, the app had to be rebuilt and the suite re-run to confirm the fix (the keyboard-dismiss tap position near the top of the screen depends on that layout). Offered to stop the run.
+**Context**: CONSTRUCTION - U2 Cadastro e credenciais - Code Generation Part 2, Step 31 validation.
+---
+## Construction - U2 Cadastro e credenciais - Re-run Scope
+**Timestamp**: 2026-12-10T15:08:00Z
+**User Input**: "faça da forma mais rápida, não execute todos os testes novamente apenas os impactados"
+**AI Response**: Stopped the full iOS re-run. Kept the app rebuild (the Release .app embeds the JS bundle) and ran only the scenarios affected by the safe-area change: the full flow (every step screen and the keyboard dismiss tap) and back without losing data (the "Voltar" button position). Added pass-through arguments in run-e2e.sh so a subset can be selected with --mochaOpts.grep.
+**Context**: CONSTRUCTION - U2 Cadastro e credenciais - Code Generation Part 2, Step 31 validation.
+---
+## Construction - U2 Cadastro e credenciais - Impacted Scenarios Re-run
+**Timestamp**: 2026-12-10T15:20:00Z
+**User Input**: (continuation of "faça da forma mais rápida, não execute todos os testes novamente apenas os impactados")
+**AI Response**: The rebuilt app (safe-area fix) had already finished building. Ran only the impacted scenarios with E2E_GREP. "Voltar sem perder dados" passed. The full flow, wrong code/resend and resume scenarios failed in the test helper, not in the app: with the new layout the fixed-coordinate tap that closes the iOS number pad hit nothing. Changed hideKeyboard to tap a visible plain text above the keyboard. The 3 scenarios then passed (2m51s). Updated the documentation screenshot (ios-personal-data.png); "Voltar" no longer overlaps the status bar.
+**Context**: CONSTRUCTION - U2 Cadastro e credenciais - Code Generation Part 2, Step 31 validation.
+---
+## Construction - U2 Cadastro e credenciais - Push Request
+**Timestamp**: 2026-12-10T15:25:00Z
+**User Input**: "Vamos subir oq foi feito no git"
+**AI Response**: Ran format, lint and typecheck before committing, reviewed the changed files for secrets and build output, then committed the U2 work so far (backend, app, e2e/native, workflow, docs) and pushed to origin main. Android validation (JDK 17) and the rest of Step 31 remain open.
+**Context**: CONSTRUCTION - U2 Cadastro e credenciais - Code Generation Part 2, before Step 31 completion.
 ---

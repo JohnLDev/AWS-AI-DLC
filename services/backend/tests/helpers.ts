@@ -14,7 +14,13 @@ export function memoryLogger(service: 'api' | 'worker' = 'api') {
   return { logger, lines, text: () => lines.map((l) => JSON.stringify(l)).join('\n') };
 }
 
+export const TEST_PHONE_PEPPER = 'test-phone-pepper-0123456789abcdef0123';
+export const TEST_RATE_PEPPER = 'test-rate-pepper-0123456789abcdef01234';
+
 export const baseEnv = {
   APP_ENV: 'local',
   DATABASE_URL: 'postgres://kyc:kyc_local_only@localhost:5432/kyc',
+  PHONE_CODE_PEPPER: TEST_PHONE_PEPPER,
+  RATE_LIMIT_PEPPER: TEST_RATE_PEPPER,
+  ADAPTER_IDENTITY: 'mock',
 };

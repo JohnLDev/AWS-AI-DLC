@@ -13,6 +13,7 @@ export interface ApiProblemBody {
   code: string;
   retryAt?: string;
   fields?: FieldError[];
+  [extension: string]: unknown;
 }
 
 export const PROBLEM_CONTENT_TYPE = 'application/problem+json';
@@ -23,7 +24,7 @@ export class ApiError extends Error {
     readonly code: string,
     readonly title: string,
     readonly detail: string,
-    readonly extras: { retryAt?: string; fields?: FieldError[] } = {},
+    readonly extras: { retryAt?: string; fields?: FieldError[]; [extension: string]: unknown } = {},
   ) {
     super(detail);
     this.name = 'ApiError';
@@ -54,6 +55,24 @@ export const Errors = {
     new ApiError(500, 'INTERNAL_ERROR', 'Internal error', 'Something went wrong. Try again later.'),
 };
 
+/** Erro de negócio com `code` estável (R2.3). `extensions` acrescenta campos ao problem+json, sem dados pessoais. */
+export function businessError(
+  status: number,
+  code: string,
+  detail: string,
+  extensions: Record<string, unknown> = {},
+): ApiError {
+  const titles: Record<number, string> = {
+    401: 'Unauthorized',
+    404: 'Not found',
+    409: 'Conflict',
+    410: 'Gone',
+    422: 'Unprocessable',
+    503: 'Service unavailable',
+  };
+  return new ApiError(status, code, titles[status] ?? 'Error', detail, extensions);
+}
+
 export function toProblem(error: ApiError, correlationId: string): ApiProblemBody {
   return {
     type: 'about:blank',
@@ -62,7 +81,6 @@ export function toProblem(error: ApiError, correlationId: string): ApiProblemBod
     detail: error.detail,
     instance: `urn:request:${correlationId}`,
     code: error.code,
-    ...(error.extras.retryAt ? { retryAt: error.extras.retryAt } : {}),
-    ...(error.extras.fields ? { fields: error.extras.fields } : {}),
+    ...Object.fromEntries(Object.entries(error.extras).filter(([, value]) => value !== undefined)),
   };
 }

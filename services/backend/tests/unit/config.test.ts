@@ -39,8 +39,11 @@ describe('evaluateStartup (R1)', () => {
 });
 
 describe('loadConfig', () => {
+  const { ADAPTER_IDENTITY: _identity, ...withoutMocks } = baseEnv;
+  const realEnv = { ...withoutMocks, COGNITO_USER_POOL_ID: 'us-east-1_ABC', COGNITO_CLIENT_ID: 'client-1' };
+
   it('carrega a configuração local com mocks desligados por padrão (R1.4)', async () => {
-    const config = await loadConfig(baseEnv);
+    const config = await loadConfig(realEnv);
     expect(config.appEnv).toBe('local');
     expect(config.activeMocks).toEqual([]);
     expect(config.mocks.adapters).toEqual({ kyc: 'real', identity: 'real', push: 'real' });
@@ -53,8 +56,26 @@ describe('loadConfig', () => {
   });
 
   it('liga mocks só com configuração explícita', async () => {
-    const config = await loadConfig({ ...baseEnv, ADAPTER_KYC: 'mock', FLAG_KYC_MOCK: 'true' });
+    const config = await loadConfig({ ...realEnv, ADAPTER_KYC: 'mock', FLAG_KYC_MOCK: 'true' });
     expect(config.activeMocks).toEqual(['FLAG_KYC_MOCK', 'ADAPTER_KYC']);
+  });
+
+  it('a API não inicia sem os peppers, e eles precisam ser diferentes (U2-NFR-SEG-04)', async () => {
+    const { PHONE_CODE_PEPPER: _p, ...noPepper } = baseEnv;
+    await expect(loadConfig(noPepper)).rejects.toMatchObject({ reason: 'INVALID_CONFIG' });
+    await expect(loadConfig({ ...noPepper, SERVICE_NAME: 'worker' })).resolves.toMatchObject({
+      service: 'worker',
+    });
+    await expect(loadConfig({ ...baseEnv, RATE_LIMIT_PEPPER: baseEnv.PHONE_CODE_PEPPER })).rejects.toThrow(
+      /must differ/,
+    );
+  });
+
+  it('identidade real exige o Cognito; IP pelo CloudFront só com configuração da AWS', async () => {
+    await expect(loadConfig(withoutMocks)).rejects.toThrow(/COGNITO_USER_POOL_ID/);
+    await expect(loadConfig({ ...baseEnv, CLIENT_IP_SOURCE: 'cloudfront' })).rejects.toThrow(
+      /CLIENT_IP_SOURCE/,
+    );
   });
 
   it('recusa sem APP_ENV com o código CONFIG_STARTUP_REFUSED', async () => {
@@ -78,12 +99,19 @@ describe('loadConfig', () => {
     await expect(loadConfig({ ...baseEnv, CONFIG_SOURCE: 'aws' })).rejects.toMatchObject({
       reason: 'INVALID_CONFIG',
     });
-    const loader = jest.fn().mockResolvedValue({ APP_ENV: 'workshop', LOG_LEVEL: 'warn' });
+    const loader = jest.fn().mockResolvedValue({
+      APP_ENV: 'workshop',
+      LOG_LEVEL: 'warn',
+      PHONE_CODE_PEPPER: baseEnv.PHONE_CODE_PEPPER,
+      RATE_LIMIT_PEPPER: baseEnv.RATE_LIMIT_PEPPER,
+      ADAPTER_IDENTITY: 'mock',
+      CLIENT_IP_SOURCE: 'cloudfront',
+    });
     const config = await loadConfig(
       { DATABASE_URL: baseEnv.DATABASE_URL, CONFIG_SOURCE: 'aws', AWS_CONFIG_PATH: '/kyc/workshop' },
       loader,
     );
     expect(loader).toHaveBeenCalledWith('/kyc/workshop', undefined);
-    expect(config).toMatchObject({ appEnv: 'workshop', logLevel: 'warn' });
+    expect(config).toMatchObject({ appEnv: 'workshop', logLevel: 'warn', clientIpSource: 'cloudfront' });
   });
 });

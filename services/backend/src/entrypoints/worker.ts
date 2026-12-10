@@ -6,6 +6,9 @@ import { runJobOnce } from '../platform/jobs/runner';
 import { poolConfig } from '../platform/db/database';
 import type { JobDefinition } from '../platform/jobs/types';
 import type { OutboxConsumer } from '../platform/outbox/types';
+import { composeWorkerJobs } from '../composition/worker';
+import type { Kysely } from 'kysely';
+import type { Database } from '../modules/database';
 
 const BACKLOG_METRIC_INTERVAL_MS = 60_000;
 
@@ -15,7 +18,11 @@ async function main(): Promise<void> {
 
   // As fatias U2 a U4 registram consumidores e rotinas aqui.
   const consumers: Record<string, OutboxConsumer> = {};
-  const jobs: JobDefinition[] = [];
+  const jobs: JobDefinition[] = await composeWorkerJobs({
+    config,
+    db: db as unknown as Kysely<Database>,
+    logger,
+  });
 
   // Conexões dedicadas às travas: uma por rotina, fora do pool da aplicação (NFR Design 1.3).
   const lockPool = new Pool({

@@ -1,27 +1,17 @@
-import { render, screen, waitFor } from '@testing-library/react-native';
-import Index from '../app/index';
-import { QueryProvider } from '../src/shared/query/QueryProvider';
-import { SessionProvider } from '../src/shared/session/SessionProvider';
+import { screen, waitFor } from 'expo-router/testing-library';
 import { memoryStore } from '../test-utils/memoryStore';
+import { renderApp } from '../test-utils/renderApp';
 
 describe('rota inicial', () => {
-  it('sem sessão e sem rascunho mostra as boas-vindas', async () => {
-    await render(
-      <QueryProvider>
-        <SessionProvider store={memoryStore()}>
-          <Index />
-        </SessionProvider>
-      </QueryProvider>,
-    );
+  it('sem sessão e sem rascunho mostra as boas-vindas com as duas ações habilitadas', async () => {
+    await renderApp();
     await waitFor(() => expect(screen.getByTestId('welcome-screen')).toBeTruthy());
+    expect(screen.getByTestId('welcome-open-account-button')).toBeEnabled();
+    expect(screen.getByTestId('welcome-sign-in-button')).toBeEnabled();
   });
 
-  it('com rascunho, indica a retomada (tela da U2)', async () => {
-    await render(
-      <SessionProvider store={memoryStore({ draft: 'd' })}>
-        <Index />
-      </SessionProvider>,
-    );
-    await waitFor(() => expect(screen.getByTestId('initial-resume-draft')).toBeTruthy());
+  it('com sessão, vai para a tela provisória da conta (U3)', async () => {
+    await renderApp({ store: memoryStore({ session: { accessToken: 'a', refreshToken: 'r' } }) });
+    await waitFor(() => expect(screen.getByTestId('kyc-start-screen')).toBeTruthy());
   });
 });

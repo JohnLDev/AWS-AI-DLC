@@ -2,16 +2,20 @@ import { bootstrap, startDeepHealthMetric } from './bootstrap';
 import { createHttpApp } from '../platform/http/app';
 import { healthRoutes } from '../platform/http/health';
 import { checkPostgres } from '../platform/db/database';
+import { composeApi } from '../composition/api';
+import type { Kysely } from 'kysely';
+import type { Database } from '../modules/database';
 
 async function main(): Promise<void> {
   const runtime = await bootstrap('api');
   const { config, logger, pool, db } = runtime;
 
+  const composition = await composeApi({ config, db: db as unknown as Kysely<Database>, logger });
   const app = createHttpApp({
     logger,
-    routes: [...healthRoutes(() => checkPostgres(pool))],
-    // As fatias U2 a U4 registram rotas e autenticadores aqui.
-    authenticators: {},
+    routes: [...healthRoutes(() => checkPostgres(pool)), ...composition.routes],
+    authenticators: composition.authenticators,
+    middlewares: composition.middlewares,
   });
 
   const server = app.listen(config.port, () => logger.info({ port: config.port }, 'api listening'));

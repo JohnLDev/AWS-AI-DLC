@@ -32,6 +32,8 @@ export const REDACT_PATHS = [
   'req.headers.cookie',
   'headers.authorization',
   'headers["x-registration-token"]',
+  'req.headers["x-registration-token"]',
+  '*.*.password',
 ];
 
 export function createLogger(options: {

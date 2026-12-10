@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { Kysely, PostgresDialect, sql } from 'kysely';
-import { Pool, type PoolConfig } from 'pg';
+import { Pool, types, type PoolConfig } from 'pg';
+
+// Colunas `date` (OID 1082) chegam como texto AAAA-MM-DD, sem conversão de fuso (datas de calendário, R8).
+types.setTypeParser(1082, (value: string) => value);
 import type { PlatformDatabase } from './schema';
 
 export const STATEMENT_TIMEOUT_MS = 2_000;

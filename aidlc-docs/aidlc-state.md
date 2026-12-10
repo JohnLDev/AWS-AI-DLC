@@ -3,7 +3,7 @@
 ## Project Information
 - **Project Type**: Greenfield
 - **Start Date**: 2026-12-09T14:14:39Z
-- **Current Stage**: CONSTRUCTION - U2 Cadastro e credenciais - Code Generation Part 1 Planning (waiting for approval)
+- **Current Stage**: CONSTRUCTION - U2 Cadastro e credenciais - Code Generation Part 2 (steps 1 to 29 done; step 30 partial; step 31 pending: Android needs JDK 17)
 
 ## Workspace State
 - **Existing Code**: No
@@ -62,9 +62,12 @@
 |---|---|---|---|---|---|
 | U1 Plataforma (local) | Approved | Approved | Approved | Partial (AWS deferred to U1b) | Approved |
 | U1b Infraestrutura AWS | n/a | n/a | n/a | Pending (7 questions) | Pending |
-| U2 Cadastro e credenciais | Approved | Approved | Approved | Approved (resources created by U1b) | Planning |
+| U2 Cadastro e credenciais | Approved | Approved | Approved | Approved (resources created by U1b) | In progress |
 | U3 KYC e notificação | Pending | Pending | Pending | Pending | Pending |
 | U4 Acesso | Pending | Pending | Pending | Pending | Pending |
+
+## Local Prerequisites
+- JDK 17 for Android builds and Appium Android tests (machine has JDK 8 and 11).
 
 ## Deferred Items
 - **U1b Infraestrutura AWS**: Infrastructure Design questions 2, 3, 4, 5, 7, 8, 9; Terraform (INF-01 to INF-08); deploy pipeline (CI-02). Must be completed before Build and Test (e2e needs AWS). Deferred by the user on 2026-12-09. Added by U2 NFR Design: CloudFront origin request policy must forward `CloudFront-Viewer-Address`; DB roles `kyc_migrator` (owner) and `kyc_app` (SELECT/INSERT only on consent and history tables); secrets `PHONE_CODE_PEPPER` and `RATE_LIMIT_PEPPER`; NAT egress to api.pwnedpasswords.com.

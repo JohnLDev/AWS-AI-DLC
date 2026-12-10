@@ -8,6 +8,10 @@ export interface ApiProblem {
   code: string;
   retryAt?: string;
   fields?: { field: string; code: string }[];
+  /** Extensões da U2: tentativas restantes, motivos da senha e etapas que faltam. */
+  attemptsLeft?: number;
+  reasons?: string[];
+  missingSteps?: string[];
 }
 
 export class ApiProblemError extends Error {

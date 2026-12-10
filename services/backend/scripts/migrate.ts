@@ -1,10 +1,10 @@
-import { loadConfig } from '../src/platform/config';
+import { loadDatabaseConfig } from '../src/platform/config';
 import { createDatabase, createPool } from '../src/platform/db/database';
 import { migrateToLatest } from '../src/platform/db/migrate';
 
 /** Roda as migrações pendentes. No pipeline, roda antes do deploy (NFR Design 1.5). */
 async function main(): Promise<void> {
-  const config = await loadConfig({ ...process.env, SERVICE_NAME: 'worker' });
+  const config = await loadDatabaseConfig();
   const pool = createPool({ ...config.database, poolMax: 1, applicationName: 'kyc-migrate' });
   const db = createDatabase(pool);
   try {

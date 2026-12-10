@@ -11,6 +11,22 @@ export interface AppConfig {
   database: { url: string; ssl: boolean; sslCaPath?: string; poolMax: number };
   mocks: MockSettings;
   activeMocks: string[];
+  clientIpSource: 'socket' | 'cloudfront';
+  registration: RegistrationConfig;
+}
+
+export interface RegistrationConfig {
+  phoneCodePepper: string;
+  rateLimitPepper: string;
+  draftTtlHours: number;
+  limits: {
+    draftCreatePerIpHour: number;
+    cpfDistinctPerIpHour: number;
+    accountCreatePerIpHour: number;
+    passwordCheckPerDraftHour: number;
+  };
+  pwnedCheckEnabled: boolean;
+  cognito: { userPoolId?: string; clientId?: string; region: string };
 }
 
 export class StartupRefusedError extends Error {
@@ -51,6 +67,25 @@ export async function loadConfig(
   const decision = evaluateStartup(env.APP_ENV, mocks);
   if (!decision.allowed) throw new StartupRefusedError(decision.reason, decision.detail);
   if (!env.DATABASE_URL) throw new StartupRefusedError('INVALID_CONFIG', 'DATABASE_URL is required');
+  // U2-NFR-SEG-04: a API não inicia sem os peppers (falha fechada). O worker não usa os peppers.
+  if (env.SERVICE_NAME === 'api' && (!env.PHONE_CODE_PEPPER || !env.RATE_LIMIT_PEPPER)) {
+    throw new StartupRefusedError('INVALID_CONFIG', 'PHONE_CODE_PEPPER and RATE_LIMIT_PEPPER are required');
+  }
+  if (env.PHONE_CODE_PEPPER && env.PHONE_CODE_PEPPER === env.RATE_LIMIT_PEPPER) {
+    throw new StartupRefusedError('INVALID_CONFIG', 'PHONE_CODE_PEPPER and RATE_LIMIT_PEPPER must differ');
+  }
+  if (env.ADAPTER_IDENTITY === 'real' && (!env.COGNITO_USER_POOL_ID || !env.COGNITO_CLIENT_ID)) {
+    throw new StartupRefusedError(
+      'INVALID_CONFIG',
+      'COGNITO_USER_POOL_ID and COGNITO_CLIENT_ID are required for ADAPTER_IDENTITY=real',
+    );
+  }
+  if (env.CLIENT_IP_SOURCE === 'cloudfront' && env.CONFIG_SOURCE !== 'aws') {
+    throw new StartupRefusedError(
+      'INVALID_CONFIG',
+      'CLIENT_IP_SOURCE=cloudfront is only valid with CONFIG_SOURCE=aws',
+    );
+  }
 
   return {
     appEnv: decision.appEnv,
@@ -66,6 +101,56 @@ export async function loadConfig(
     },
     mocks,
     activeMocks: decision.activeMocks,
+    clientIpSource: env.CLIENT_IP_SOURCE,
+    registration: {
+      phoneCodePepper: env.PHONE_CODE_PEPPER ?? '',
+      rateLimitPepper: env.RATE_LIMIT_PEPPER ?? '',
+      draftTtlHours: env.DRAFT_TTL_HOURS,
+      limits: {
+        draftCreatePerIpHour: env.RATE_LIMIT_DRAFT_CREATE_PER_IP_HOUR,
+        cpfDistinctPerIpHour: env.RATE_LIMIT_CPF_DISTINCT_PER_IP_HOUR,
+        accountCreatePerIpHour: env.RATE_LIMIT_ACCOUNT_CREATE_PER_IP_HOUR,
+        passwordCheckPerDraftHour: env.RATE_LIMIT_PASSWORD_CHECK_PER_DRAFT_HOUR,
+      },
+      pwnedCheckEnabled: env.PWNED_CHECK_ENABLED,
+      cognito: {
+        userPoolId: env.COGNITO_USER_POOL_ID,
+        clientId: env.COGNITO_CLIENT_ID,
+        region: env.AWS_REGION,
+      },
+    },
+  };
+}
+
+/**
+ * Configuração mínima para scripts operacionais (migrações, reprocessamento do outbox): ambiente e banco.
+ * Não carrega adapters nem peppers, que esses scripts não usam.
+ */
+export async function loadDatabaseConfig(
+  source: NodeJS.ProcessEnv = process.env,
+  awsLoader: typeof loadFromAws = loadFromAws,
+): Promise<{ appEnv: AppEnv; database: AppConfig['database'] }> {
+  let merged: NodeJS.ProcessEnv = { ...source };
+  if (source.CONFIG_SOURCE === 'aws') {
+    if (!source.AWS_CONFIG_PATH)
+      throw new StartupRefusedError('INVALID_CONFIG', 'AWS_CONFIG_PATH is required');
+    merged = { ...merged, ...(await awsLoader(source.AWS_CONFIG_PATH, source.AWS_SECRET_ID)) };
+  }
+  const decision = evaluateStartup(merged.APP_ENV, {
+    kycMock: false,
+    phoneCodeSimulated: false,
+    adapters: { kyc: 'real', identity: 'real', push: 'real' },
+  });
+  if (!decision.allowed) throw new StartupRefusedError(decision.reason, decision.detail);
+  if (!merged.DATABASE_URL) throw new StartupRefusedError('INVALID_CONFIG', 'DATABASE_URL is required');
+  return {
+    appEnv: decision.appEnv,
+    database: {
+      url: merged.DATABASE_URL,
+      ssl: merged.DATABASE_SSL === 'true',
+      sslCaPath: merged.DATABASE_SSL_CA_PATH,
+      poolMax: 1,
+    },
   };
 }
 

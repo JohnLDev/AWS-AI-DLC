@@ -1,12 +1,14 @@
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Redirect, useRouter } from 'expo-router';
+import { ActivityIndicator, View } from 'react-native';
 import { resolveInitialRoute, useSession } from '../src/shared/session/SessionProvider';
 import { WelcomeScreen } from '../src/shared/ui/WelcomeScreen';
 
 /**
- * Rota inicial. As telas de rascunho (U2, CAD-05) e de conta (U3/U4) entram nas próximas unidades;
- * até lá, esses estados mostram um aviso.
+ * Rota inicial: boas-vindas, retomada do rascunho (CAD-05) ou conta. Até a U3 e a U4, a conta autenticada
+ * vai para a tela provisória `kyc/start`.
  */
 export default function Index() {
+  const router = useRouter();
   const { status, hasDraft } = useSession();
   const route = resolveInitialRoute(status, hasDraft);
 
@@ -17,13 +19,12 @@ export default function Index() {
       </View>
     );
   }
-  if (route === 'welcome') return <WelcomeScreen />;
+  if (route === 'resume-draft') return <Redirect href="/onboarding/resume" />;
+  if (route === 'account') return <Redirect href="/kyc/start" />;
   return (
-    <View
-      style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}
-      testID={`initial-${route}`}
-    >
-      <Text>Em construção</Text>
-    </View>
+    <WelcomeScreen
+      onOpenAccount={() => router.push('/onboarding/personal-data')}
+      onSignIn={() => router.push('/sign-in')}
+    />
   );
 }

@@ -1,0 +1,127 @@
+name: e2e-native
+
+# NFR-TST-07: automação de interface do app nativo com Appium.
+# Android em todo PR (check obrigatório da main). iOS em push na main e por acionamento manual, para controlar o custo.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Plataforma
+        type: choice
+        options: [ios, android, both]
+        default: both
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-native-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DATABASE_URL: postgres://kyc:kyc_ci_only@localhost:5432/kyc
+
+jobs:
+  android:
+    if: github.event_name != 'workflow_dispatch' || inputs.platform != 'ios'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+        env:
+          POSTGRES_USER: kyc
+          POSTGRES_PASSWORD: kyc_ci_only
+          POSTGRES_DB: kyc
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U kyc" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            e2e/native/package-lock.json
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - name: Habilitar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - run: npm ci --ignore-scripts
+      - run: npm ci --no-workspaces
+        working-directory: e2e/native
+      - name: Build Android de Release
+        run: npm run build:android
+        working-directory: e2e/native
+        env:
+          ANDROID_ABIS: x86_64
+      - name: Appium no emulador
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 33
+          arch: x86_64
+          target: google_apis
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          working-directory: e2e/native
+          script: npm run e2e:android
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-android-artifacts
+          path: e2e/native/artifacts/
+          retention-days: 14
+
+  ios:
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.platform != 'android')
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      IOS_DEVICE_NAME: iPhone 17
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            e2e/native/package-lock.json
+      # O runner macOS não tem serviços Docker: o PostgreSQL vem do Homebrew, na mesma versão principal.
+      - name: PostgreSQL 18
+        run: |
+          brew install postgresql@18
+          "$(brew --prefix postgresql@18)/bin/initdb" -D "$RUNNER_TEMP/pg" -U kyc --auth=trust
+          "$(brew --prefix postgresql@18)/bin/pg_ctl" -D "$RUNNER_TEMP/pg" -l "$RUNNER_TEMP/pg.log" start
+          "$(brew --prefix postgresql@18)/bin/createdb" -U kyc kyc
+      - run: npm ci --ignore-scripts
+      - run: npm ci --no-workspaces
+        working-directory: e2e/native
+      - name: Ligar o simulador
+        run: xcrun simctl boot "$IOS_DEVICE_NAME" || true
+      - name: Build iOS de Release (simulador, assinatura ad hoc)
+        run: npm run build:ios
+        working-directory: e2e/native
+      - name: Appium no simulador
+        run: npm run e2e:ios
+        working-directory: e2e/native
+        env:
+          DATABASE_URL: postgres://kyc@localhost:5432/kyc
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-ios-artifacts
+          path: e2e/native/artifacts/
+          retention-days: 14

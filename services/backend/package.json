@@ -17,11 +17,13 @@
     "test:integration": "jest -c jest.integration.config.js --runInBand"
   },
   "dependencies": {
-    "@aws-sdk/client-secrets-manager": "3.1187.0",
-    "@aws-sdk/client-ssm": "3.1187.0",
+    "@aws-sdk/client-cognito-identity-provider": "3.1188.0",
+    "@aws-sdk/client-secrets-manager": "3.1188.0",
+    "@aws-sdk/client-ssm": "3.1188.0",
     "@kyc/shared": "0.1.0",
     "cockatiel": "4.0.0",
     "express": "5.3.0",
+    "jose": "6.3.1",
     "kysely": "0.29.9",
     "pg": "8.23.1",
     "pino": "10.4.0",

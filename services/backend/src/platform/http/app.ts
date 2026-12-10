@@ -10,6 +10,8 @@ export interface HttpAppOptions {
   logger: Logger;
   routes: readonly RouteDefinition[];
   authenticators?: Readonly<Record<string, Authenticator>>;
+  /** Middlewares executados antes das rotas (ex.: IP do cliente). */
+  middlewares?: readonly RequestHandler[];
 }
 
 interface BodyParserError {
@@ -47,6 +49,7 @@ export function createHttpApp(options: HttpAppOptions): Express {
   app.use(requestLog);
 
   app.use(express.json({ limit: BODY_LIMIT }));
+  for (const middleware of options.middlewares ?? []) app.use(middleware);
 
   const router = express.Router();
   registerRoutes(router, options.routes, options.authenticators ?? {});

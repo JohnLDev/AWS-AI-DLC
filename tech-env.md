@@ -156,7 +156,8 @@ Modular monolith, deployed as a single container on ECS. Modules are split by do
 | ----------- | -------- | --------------- | ------- |
 | Unit        | Yes      | 80% of lines on the backend. On the app, 80% of business logic, with purely visual screens excluded (TBD, confirm) | Jest |
 | Integration | Yes      | Backend routes and persistence | Jest, supertest |
-| End-to-End  | Workshop success criterion | Full flow in the Didit sandbox, from the first data field to the home screen, for approved and denied results | TBD |
+| End-to-End (native) | Workshop success criterion | Full flow in the Didit sandbox, from the first data field to the home screen, for approved and denied results | Manual on a physical device, with automated backend checks |
+| UI automation (native) | Yes | Every app user story (U2, U3, U4). Android on each PR, iOS on merge to main | Appium 4.x (XCUITest, UiAutomator2) with WebdriverIO, on Release builds in simulator and emulator. Liveness stays in the manual device e2e. |
 | Contract    | No (extension) | n/a        | n/a     |
 | Performance | No (extension) | n/a        | n/a     |
 | Security    | No (extension) | n/a        | n/a     |
@@ -543,6 +544,6 @@ describe('ConsentScreen', () => {
 - Data residency under LGPD with region `us-east-1`: legal and compliance to confirm before production.
 - Account lockout limit, encryption details, caching strategy, dependency scanning and license policy: TBD (NFR Requirements).
 - CI gates for pre-commit, pre-deploy and post-deploy: TBD.
-- Tooling for the end-to-end test against the Didit sandbox: TBD.
+- Native end-to-end against the Didit sandbox: manual on a physical device. UI automation uses Appium on the native Release builds.
 - Didit mobile SDK compatibility with Expo (development build or config plugin): confirm in sandbox testing before the workshop.
 - Example code has not been executed: run the tests on day 1.
