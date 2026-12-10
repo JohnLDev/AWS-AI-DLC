@@ -802,3 +802,9 @@ Plano aprovado"
 **AI Response**: Checked the Cognito documentation (refresh token rotation per app client, GetTokensFromRefreshToken required with rotation, grace up to 60 s, rotation does not extend the validity, no automatic family revocation on reuse) and the SDK in node_modules (GetTokensFromRefreshToken and RevokeToken present). Created aidlc-docs/construction/plans/u4-acesso-nfr-requirements-plan.md with 6 questions (performance targets, Cognito timeouts and retries, reuse detection with a hashed token families table, access token window after logout, app timeouts, how to prove equal timing for unknown CPF) and 9 decisions taken without asking. Asked the user to fill the [Answer]: tags.
 **Context**: CONSTRUCTION - U4 Acesso - NFR Requirements, awaiting answers.
 ---
+## Construction - U4 Acesso - NFR Requirements Answers and Artifacts
+**Timestamp**: 2026-12-11T00:10:00Z
+**User Input**: "aprovado"
+**AI Response**: The plan had no [Answer]: filled in; "aprovado" was read as accepting all recommendations (same pattern as the previous stages), so answers 1 to 6 were recorded as A with the note. Generated nfr-requirements.md (security U4-NFR-SEG-01 to 15, performance, scalability, reliability, maintainability, usability, extension compliance) and tech-stack-decisions.md (no new dependency; GetTokensFromRefreshToken and RevokeToken from the existing Cognito SDK; tables login_lockouts and refresh_token_families in migration 004; ownerOf for logout via the families table; Cognito app client rotation as U1b item) under aidlc-docs/construction/u4-acesso/nfr-requirements/.
+**Context**: CONSTRUCTION - U4 Acesso - NFR Requirements complete, awaiting approval.
+---
