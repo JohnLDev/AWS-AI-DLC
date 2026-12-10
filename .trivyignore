@@ -1,0 +1,8 @@
+# Exceções revisadas do Trivy (NFR Design 3.3).
+# Formato: <CVE-ID>  # motivo, sem correção disponível, data de revisão (AAAA-MM-DD), responsável
+# libc6 na imagem base distroless (gcr.io/distroless/nodejs26-debian13). O Debian já publicou a correção
+# (2.41-12+deb13u6), mas o digest mais recente da distroless em 2026-12-09 ainda traz 2.41-12+deb13u5.
+# Não há como corrigir sem trocar a imagem base. A alternativa node:26-alpine teve 22 HIGH no mesmo scan.
+# Ação: o Dependabot (docker) atualiza o digest; remover esta linha quando a distroless trouxer a correção.
+# Revisar em: 2026-12-23. Responsável: time da U1.
+CVE-2026-136270

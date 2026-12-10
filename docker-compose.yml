@@ -1,0 +1,19 @@
+# Somente para desenvolvimento local. A senha abaixo e de uso local e nao vale em nenhum ambiente AWS.
+services:
+  postgres:
+    image: postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+    environment:
+      POSTGRES_USER: kyc
+      POSTGRES_PASSWORD: kyc_local_only
+      POSTGRES_DB: kyc
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U kyc -d kyc']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  pgdata:

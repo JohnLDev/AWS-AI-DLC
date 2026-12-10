@@ -1,0 +1,38 @@
+{
+  "name": "@kyc/mobile",
+  "version": "0.1.0",
+  "main": "expo-router/entry",
+  "dependencies": {
+    "@didit-protocol/sdk-react-native": "4.16.2",
+    "@kyc/shared": "0.1.0",
+    "@tanstack/react-query": "5.108.7",
+    "expo": "~58.1.2",
+    "expo-constants": "~58.0.16",
+    "expo-dev-client": "~58.0.22",
+    "expo-linking": "~58.0.17",
+    "expo-router": "~58.0.35",
+    "expo-secure-store": "~58.0.4",
+    "expo-status-bar": "~58.0.6",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.31.0"
+  },
+  "devDependencies": {
+    "@testing-library/react-native": "14.1.1",
+    "@types/jest": "30.0.0",
+    "@types/react": "~19.3.0",
+    "jest": "30.5.2",
+    "jest-expo": "58.0.16",
+    "typescript": "~6.0.3"
+  },
+  "scripts": {
+    "start": "expo start --dev-client",
+    "ios": "expo run:ios",
+    "android": "expo run:android",
+    "typecheck": "tsc --noEmit",
+    "test": "jest --coverage",
+    "doctor": "expo-doctor"
+  },
+  "private": true
+}

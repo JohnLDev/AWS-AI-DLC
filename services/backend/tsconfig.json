@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "allowJs": true,
+    "checkJs": false,
+    "types": ["jest", "node"]
+  },
+  "include": ["src", "scripts", "tests"]
+}

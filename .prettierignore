@@ -1,0 +1,11 @@
+node_modules
+dist
+coverage
+package-lock.json
+aidlc-docs
+.kiro
+apps/mobile/ios
+apps/mobile/android
+apps/mobile/.expo
+vision.md
+tech-env.md

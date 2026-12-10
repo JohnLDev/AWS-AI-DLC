@@ -1,0 +1,90 @@
+name: pr
+
+# CI-01 (sem deploy). O deploy blue/green (CI-02) fica para a U1b.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        # Mesma imagem do docker-compose.yml, fixada por digest.
+        image: postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+        env:
+          POSTGRES_USER: kyc
+          POSTGRES_PASSWORD: kyc_ci_only
+          POSTGRES_DB: kyc
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U kyc -d kyc" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://kyc:kyc_ci_only@localhost:5432/kyc
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npx prettier --check .
+      - run: npm run lint
+      - run: npm run typecheck
+      # Cobertura mínima de 80% (jest coverageThreshold). A seed do fast-check aparece no log (PBT-08).
+      - name: Testes unitários e de propriedades
+        run: npm test
+      - name: Testes de integração (PostgreSQL)
+        run: npm run test:integration
+
+  security:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Trivy: falha em CRITICAL ou HIGH com correção disponível (NFR Design 3.3).
+      # Action e binário fixados após o incidente de março de 2026 (GHSA-69fq-xp46-6x23).
+      - name: Trivy - dependências e repositório
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.77.0
+          scan-type: fs
+          scan-ref: .
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '1'
+          trivyignores: .trivyignore
+      - name: Build da imagem do backend
+        run: docker build -f services/backend/Dockerfile -t kyc-backend:${{ github.sha }} .
+      - name: Trivy - imagem
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.77.0
+          scan-type: image
+          image-ref: kyc-backend:${{ github.sha }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '1'
+          trivyignores: .trivyignore
+      - name: SBOM CycloneDX
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.77.0
+          scan-type: image
+          image-ref: kyc-backend:${{ github.sha }}
+          format: cyclonedx
+          output: sbom-backend.cdx.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-backend
+          path: sbom-backend.cdx.json
+          retention-days: 90
