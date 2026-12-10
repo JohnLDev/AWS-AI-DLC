@@ -784,3 +784,9 @@ Plano aprovado"
 **AI Response**: Read AUT-01 to AUT-06, FR-12 to FR-15, component-methods C5 and the existing auth code (IdentityProvider without refresh and revoke, jwt authenticator, app client with refresh). Created aidlc-docs/construction/plans/u4-acesso-functional-design-plan.md with 11 questions (lockout level decay, locked response, unknown CPF timing, login rate limits, refresh reuse, login response body, offline logout, home endpoint and first name, logout button placement, CPF storage, forgot password scope) and 10 decisions taken without asking. Asked the user to fill the [Answer]: tags.
 **Context**: CONSTRUCTION - U4 Acesso - Functional Design, awaiting answers.
 ---
+## Construction - U4 Acesso - Functional Design Answers and Artifacts
+**Timestamp**: 2026-12-10T23:20:00Z
+**User Input**: "siga as recomendaçõe"
+**AI Response**: Recorded A for questions 1 to 11 in u4-acesso-functional-design-plan.md (all recommendations; no ambiguity). Generated business-logic-model.md (flows F-U4-1 to F-U4-5), business-rules.md (R-LGN, R-LCK, R-LIM, R-SSN, R-OUT, R-HOM, R-RET, R-APP), domain-entities.md (E14 login_lockouts, E15 session, IdentityProvider additions refresh, revoke and ownerOf, E16, E17 routes and codes) and frontend-components.md under aidlc-docs/construction/u4-acesso/functional-design/. Design points: attempt is reserved before calling the identity provider so parallel attempts never exceed 3 provider calls per window; lock level decays after 24 h without failures; unknown CPF authenticates a fixed dummy user; refresh reuse revokes the whole family; GET /v1/home refuses non approved accounts with 403.
+**Context**: CONSTRUCTION - U4 Acesso - Functional Design complete, awaiting approval.
+---
