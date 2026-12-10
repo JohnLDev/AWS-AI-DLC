@@ -3,7 +3,7 @@
 ## Project Information
 - **Project Type**: Greenfield
 - **Start Date**: 2026-12-09T14:14:39Z
-- **Current Stage**: CONSTRUCTION - U4 Acesso - Functional Design (planning)
+- **Current Stage**: CONSTRUCTION - U4 Acesso - NFR Requirements (questions)
 
 ## Workspace State
 - **Existing Code**: No
@@ -64,7 +64,7 @@
 | U1b Infraestrutura AWS | n/a | n/a | n/a | Pending (7 questions) | Pending |
 | U2 Cadastro e credenciais | Approved | Approved | Approved | Approved (resources created by U1b) | Approved (Android pending) |
 | U3 KYC e notificação | Approved | Approved | Approved | Approved (resources created by U1b) | Approved (Android, iOS Appium, device build and kyc:smoke pending) |
-| U4 Acesso | Awaiting approval | Pending | Pending | Pending | Pending |
+| U4 Acesso | Approved | Planning | Pending | Pending | Pending |
 
 ## Local Prerequisites
 - JDK 17 for Android builds and Appium Android tests (machine has JDK 8 and 11).

@@ -790,3 +790,15 @@ Plano aprovado"
 **AI Response**: Recorded A for questions 1 to 11 in u4-acesso-functional-design-plan.md (all recommendations; no ambiguity). Generated business-logic-model.md (flows F-U4-1 to F-U4-5), business-rules.md (R-LGN, R-LCK, R-LIM, R-SSN, R-OUT, R-HOM, R-RET, R-APP), domain-entities.md (E14 login_lockouts, E15 session, IdentityProvider additions refresh, revoke and ownerOf, E16, E17 routes and codes) and frontend-components.md under aidlc-docs/construction/u4-acesso/functional-design/. Design points: attempt is reserved before calling the identity provider so parallel attempts never exceed 3 provider calls per window; lock level decays after 24 h without failures; unknown CPF authenticates a fixed dummy user; refresh reuse revokes the whole family; GET /v1/home refuses non approved accounts with 403.
 **Context**: CONSTRUCTION - U4 Acesso - Functional Design complete, awaiting approval.
 ---
+## Construction - U4 Acesso - Functional Design Approval
+**Timestamp**: 2026-12-10T23:35:00Z
+**User Input**: "aprovado"
+**AI Response**: U4 Functional Design approved. Starting NFR Requirements for U4.
+**Context**: CONSTRUCTION - U4 Acesso - NFR Requirements start.
+---
+## Construction - U4 Acesso - NFR Requirements Plan Prompt
+**Timestamp**: 2026-12-10T23:50:00Z
+**User Input**: (none, plan presented after the Functional Design approval)
+**AI Response**: Checked the Cognito documentation (refresh token rotation per app client, GetTokensFromRefreshToken required with rotation, grace up to 60 s, rotation does not extend the validity, no automatic family revocation on reuse) and the SDK in node_modules (GetTokensFromRefreshToken and RevokeToken present). Created aidlc-docs/construction/plans/u4-acesso-nfr-requirements-plan.md with 6 questions (performance targets, Cognito timeouts and retries, reuse detection with a hashed token families table, access token window after logout, app timeouts, how to prove equal timing for unknown CPF) and 9 decisions taken without asking. Asked the user to fill the [Answer]: tags.
+**Context**: CONSTRUCTION - U4 Acesso - NFR Requirements, awaiting answers.
+---
