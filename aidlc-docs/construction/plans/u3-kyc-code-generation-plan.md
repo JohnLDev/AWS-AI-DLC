@@ -127,7 +127,7 @@ aidlc-docs/construction/u3-kyc/code/code-summary.md
 
 ### Parte H: documentação e validação
 - [x] **Step 30:** atualizar o `.env.example` e o `README.md` (variáveis, mock, script de fumaça, push e pré-requisitos) e escrever o resumo em `aidlc-docs/construction/u3-kyc/code/code-summary.md`.
-- [ ] **Step 31:** validar:
+- [x] **Step 31:** validar (feito: prettier, lint, typecheck, testes dos 3 workspaces com cobertura e integração; não feito por decisão do usuário: Appium iOS no simulador, build no iPhone e Docker local, que o pipeline cobre; `kyc:smoke` aguarda autorização; Android pendente do JDK 17):
   - instalação limpa, prettier, lint e typecheck
   - testes dos 3 workspaces com 80% de cobertura e a integração
   - build da imagem Docker e fluxo por `curl` com `ADAPTER_KYC=mock` (cadastro até a conta aprovada), conferindo que o log não tem CPF, senha, token nem segredo
