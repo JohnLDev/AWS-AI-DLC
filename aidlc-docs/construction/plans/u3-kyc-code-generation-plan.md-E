@@ -92,13 +92,13 @@ aidlc-docs/construction/u3-kyc/code/code-summary.md
 - [x] **Step 20:** escrever `scripts/kyc-smoke.ts` e o script `npm run kyc:smoke`: cria uma sessão no sandbox, lê a decisão e imprime só o status, sem chave, token nem `session_id` completo. **Não rodar sem autorização do usuário.**
 
 ### Parte E: testes do backend
-- [ ] **Step 21:** escrever os testes unitários e de contrato:
+- [x] **Step 21:** escrever os testes unitários e de contrato:
   - máquina de estados, `nextStep` e soma de meses, com os exemplos da fronteira (31/01, 29/02, virada de ano)
   - verificador do webhook com vetores gerados pelo algoritmo documentado (JSON canônico e bytes brutos, cabeçalho e `-Previous`, tempo, assinatura errada e corpo inválido)
   - `DiditKycProvider` e `ExpoPushSender` contra servidores `node:http` falsos (sucesso, `5xx`, timeout, `401`, `429` com `Retry-After`)
   - o mapa do mock, a tradução dos status da Didit e a mensagem do push
-- [ ] **Step 22:** escrever os testes de casos de uso com repositórios em memória (estendendo `tests/support/memory.ts`): cada cenário Gherkin das histórias KYC e NOT, incluindo os negativos e os de abuso (IDOR, sessão de outra conta, conta aprovada, assinatura inválida, repetição, sessão desconhecida, `VENDOR_MISMATCH`, transição proibida, nova tentativa antes do prazo e no limite). Testes das rotas HTTP, das rotinas e do consumidor do push.
-- [ ] **Step 23:** escrever os testes de propriedades (fast-check, seed registrada):
+- [x] **Step 22:** escrever os testes de casos de uso com repositórios em memória (estendendo `tests/support/memory.ts`): cada cenário Gherkin das histórias KYC e NOT, incluindo os negativos e os de abuso (IDOR, sessão de outra conta, conta aprovada, assinatura inválida, repetição, sessão desconhecida, `VENDOR_MISMATCH`, transição proibida, nova tentativa antes do prazo e no limite). Testes das rotas HTTP, das rotinas e do consumidor do push.
+- [x] **Step 23:** escrever os testes de propriedades (fast-check, seed registrada):
   - máquina de estados contra um modelo, e o histórico reproduz o status atual (PBT-06)
   - idempotência: o mesmo evento duas vezes, e webhook mais consulta (PBT-04)
   - mapa do mock: todo dígito leva a um resultado (PBT-05)

@@ -106,7 +106,7 @@ aidlc-docs/construction/u3-kyc/code/code-summary.md
   - soma de meses (PBT-05)
   - assinatura: ida e volta, ordem das chaves e sensibilidade a qualquer alteração (PBT-02)
   - `nextStep` total
-- [ ] **Step 24:** escrever os testes de integração com PostgreSQL:
+- [x] **Step 24:** escrever os testes de integração com PostgreSQL:
   - migração `003` e os índices
   - webhook completo pelo HTTP com assinatura gerada, nos três resultados
   - sessão ativa única sob concorrência
