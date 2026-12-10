@@ -71,6 +71,7 @@ export function businessError(
     409: 'Conflict',
     410: 'Gone',
     422: 'Unprocessable',
+    429: 'Too many requests',
     503: 'Service unavailable',
   };
   return new ApiError(status, code, titles[status] ?? 'Error', detail, extensions);

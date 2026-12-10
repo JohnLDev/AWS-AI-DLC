@@ -12,6 +12,12 @@ export interface AccessClaims {
   expiresAt: number;
 }
 
+/** Resultado da renovação. Sem rotação ligada no provedor, não há novo refresh token e o antigo continua valendo. */
+export interface RefreshedTokens {
+  accessToken: string;
+  accessExpiresIn: number;
+  refreshToken?: string;
+}
 export interface IdentityProvider {
   createUser(username: string, password: string): Promise<void>;
   /** Idempotente: um usuário que já não existe conta como sucesso. */
@@ -20,6 +26,10 @@ export interface IdentityProvider {
   authenticate(username: string, password: string): Promise<SessionTokens | null>;
   /** Lança InvalidTokenError se o token for inválido. */
   verifyAccessToken(token: string): Promise<AccessClaims>;
+  /** U4: troca o refresh token por um novo par. null se for inválido, vencido ou revogado. */
+  refresh(refreshToken: string): Promise<RefreshedTokens | null>;
+  /** U4: idempotente. Revoga o refresh token. Token desconhecido conta como sucesso. */
+  revoke(refreshToken: string): Promise<void>;
 }
 
 export class InvalidTokenError extends Error {

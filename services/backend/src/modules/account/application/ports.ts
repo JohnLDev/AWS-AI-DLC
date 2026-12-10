@@ -9,6 +9,8 @@ export interface AccountRepository {
   findState(accountId: string): Promise<AccountState | null>;
   /** Transição mais recente para `NEGADA` no histórico (R-RTY-02). */
   lastDeclinedAt(accountId: string): Promise<Date | null>;
+  /** U4: status e nome completo, só para a tela inicial (R-HOM). O nome nunca sai inteiro da API. */
+  findHome(accountId: string): Promise<{ status: AccountStatus; fullName: string } | null>;
 }
 
 export interface AccountState {

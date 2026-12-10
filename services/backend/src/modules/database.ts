@@ -155,6 +155,24 @@ export interface PushTokensTable {
   updated_at: ColumnType<Date, Date | string | undefined, Date | string>;
 }
 
+export interface LoginLockoutsTable {
+  cpf_key: string;
+  consecutive_failures: ColumnType<number, number | undefined, number>;
+  level: ColumnType<number, number | undefined, number>;
+  locked_until: ColumnType<Date | null, Date | string | null | undefined, Date | string | null>;
+  last_failure_at: ColumnType<Date | null, Date | string | null | undefined, Date | string | null>;
+  created_at: ColumnType<Date, Date | string | undefined, Date | string>;
+  updated_at: ColumnType<Date, Date | string | undefined, Date | string>;
+}
+export interface RefreshTokenFamiliesTable {
+  token_hash: string;
+  family_id: string;
+  account_id: string;
+  family_started_at: ColumnType<Date, Date | string, Date | string>;
+  issued_at: ColumnType<Date, Date | string, Date | string>;
+  replaced_at: ColumnType<Date | null, Date | string | null | undefined, Date | string | null>;
+  revoked_at: ColumnType<Date | null, Date | string | null | undefined, Date | string | null>;
+}
 export interface Database extends PlatformDatabase {
   registration_drafts: RegistrationDraftsTable;
   phone_verification_codes: PhoneVerificationCodesTable;
@@ -168,4 +186,6 @@ export interface Database extends PlatformDatabase {
   kyc_sessions: KycSessionsTable;
   kyc_processed_events: KycProcessedEventsTable;
   push_tokens: PushTokensTable;
+  login_lockouts: LoginLockoutsTable;
+  refresh_token_families: RefreshTokenFamiliesTable;
 }

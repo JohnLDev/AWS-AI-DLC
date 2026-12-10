@@ -40,6 +40,15 @@ export class PgAccountRepository implements AccountRepository {
     return row?.id ?? null;
   }
 
+  async findHome(accountId: string): Promise<{ status: AccountStatus; fullName: string } | null> {
+    const row = await this.db
+      .selectFrom('accounts')
+      .select(['status', 'full_name'])
+      .where('id', '=', accountId)
+      .executeTakeFirst();
+    return row ? { status: row.status as AccountStatus, fullName: row.full_name } : null;
+  }
+
   async findStatus(accountId: string): Promise<AccountStatus | null> {
     const row = await this.db
       .selectFrom('accounts')

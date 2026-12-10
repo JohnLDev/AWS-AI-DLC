@@ -33,6 +33,9 @@ const SENSITIVE_KEYS = [
   'DIDIT_API_KEY',
   'DIDIT_WEBHOOK_SECRET',
   'EXPO_ACCESS_TOKEN',
+  // U4: chave do bloqueio (HMAC do CPF) e hash do refresh token (U4-NFR-SEG-04).
+  'cpfKey',
+  'tokenHash',
 ];
 
 /** Cabeçalhos com nome composto: precisam da notação com colchetes. */

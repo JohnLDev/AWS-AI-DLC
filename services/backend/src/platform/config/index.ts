@@ -1,6 +1,7 @@
 import { envSchema } from './schema';
 import { evaluateStartup, type AppEnv, type MockSettings } from './environment';
 import { loadFromAws } from './aws-source';
+import { buildAuthConfig, type AuthConfig } from './auth';
 import {
   buildKycConfig,
   buildNotificationConfig,
@@ -22,6 +23,7 @@ export interface AppConfig {
   registration: RegistrationConfig;
   kyc: KycConfig;
   notification: NotificationConfig;
+  auth: AuthConfig;
 }
 
 export interface RegistrationConfig {
@@ -133,6 +135,7 @@ export async function loadConfig(
     },
     kyc: buildKycConfig(env),
     notification: buildNotificationConfig(env),
+    auth: buildAuthConfig(env),
   };
 }
 

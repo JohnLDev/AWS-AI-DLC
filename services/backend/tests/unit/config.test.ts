@@ -214,3 +214,28 @@ describe('loadConfig: KYC e notificação (U3)', () => {
     expect(validateKycSettings(env, 'production')).toMatch(/only accepted in local and workshop/);
   });
 });
+
+describe('configuração do acesso (U4)', () => {
+  it('usa os padrões e valida os limites', async () => {
+    const config = await loadConfig({ ...baseEnv });
+    expect(config.auth).toEqual({
+      limits: { loginPerIpMinute: 20, loginCpfDistinctPerIpHour: 100, refreshPerIpMinute: 60 },
+      loginFailureMinMs: 600,
+    });
+    const custom = await loadConfig({
+      ...baseEnv,
+      LOGIN_FAILURE_MIN_MS: '0',
+      RATE_LIMIT_LOGIN_PER_IP_MINUTE: '5',
+    });
+    expect(custom.auth.loginFailureMinMs).toBe(0);
+    expect(custom.auth.limits.loginPerIpMinute).toBe(5);
+  });
+
+  it.each([
+    ['LOGIN_FAILURE_MIN_MS', '5001'],
+    ['LOGIN_FAILURE_MIN_MS', '-1'],
+    ['RATE_LIMIT_REFRESH_PER_IP_MINUTE', '0'],
+  ])('recusa %s=%s', async (name, value) => {
+    await expect(loadConfig({ ...baseEnv, [name]: value })).rejects.toThrow();
+  });
+});

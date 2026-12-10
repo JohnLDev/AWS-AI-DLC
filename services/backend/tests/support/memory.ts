@@ -128,6 +128,10 @@ export class MemoryAccounts implements AccountRepository, AccountCreationUnitOfW
     const account = this.accounts.get(id);
     return account ? { id, status: account.status, retryCount: 0 } : null;
   }
+  async findHome(id: string) {
+    const account = this.accounts.get(id);
+    return account ? { status: account.status, fullName: account.personalData.fullName } : null;
+  }
   async lastDeclinedAt(id: string): Promise<Date | null> {
     const declined = this.history.filter((e) => e.accountId === id && e.toStatus === 'NEGADA');
     return declined.length ? new Date(Math.max(...declined.map((e) => e.occurredAt.getTime()))) : null;

@@ -25,6 +25,7 @@ import {
 import type { PasswordPolicy } from '../modules/auth/application/password-policy';
 import { missingSteps, validConsents, type Draft } from '../modules/registration/domain/draft';
 import { DraftErrors } from '../modules/registration/application/registration-service';
+import type { SessionService } from '../modules/auth/application/session-service';
 
 export interface AccountCreationResult {
   accountId: string;
@@ -38,6 +39,8 @@ export interface AccountCreationDeps {
   unitOfWork: AccountCreationUnitOfWork;
   intents: IdentityIntentRepository;
   identity: IdentityProvider;
+  /** U4: registra a família do refresh token emitido na criação da conta. Opcional nos testes da U2. */
+  sessions?: Pick<SessionService, 'issue'>;
   consents: ConsentService;
   passwordPolicy: PasswordPolicy;
   limiter: RateLimiter;
@@ -125,6 +128,7 @@ export class AccountCreationService {
     }
 
     const tokens = await this.issueTokens(accountId, password);
+    if (tokens) await this.registerSession(accountId, tokens);
     return tokens
       ? { accountId, status: INITIAL_STATUS, nextStep: 'START_KYC', tokens }
       : { accountId, status: INITIAL_STATUS, nextStep: 'SIGN_IN' };
@@ -141,9 +145,24 @@ export class AccountCreationService {
       throw Errors.providerUnavailable();
     }
     if (!tokens) throw businessError(401, 'INVALID_CREDENTIALS', 'Invalid credentials.');
+    await this.registerSession(accountId, tokens);
     return { accountId, status, nextStep: 'START_KYC', tokens };
   }
 
+  /**
+   * U4: registra o refresh token numa família, para a renovação e o logout reconhecerem a conta. É um esforço:
+   * se falhar, a pessoa continua conectada e a família nasce na primeira renovação (NFR Design, seção 2).
+   */
+  private async registerSession(accountId: string, tokens: SessionTokens): Promise<void> {
+    try {
+      await this.deps.sessions?.issue(accountId, tokens);
+    } catch (error) {
+      this.deps.logger.warn(
+        { accountId, errorName: error instanceof Error ? error.name : 'UNKNOWN' },
+        'refresh token family not recorded; it is created on the first renewal',
+      );
+    }
+  }
   /** R-ACC-05: se a autenticação falhar, a conta existe e a pessoa entra pelo login. */
   private async issueTokens(accountId: string, password: string): Promise<SessionTokens | null> {
     try {

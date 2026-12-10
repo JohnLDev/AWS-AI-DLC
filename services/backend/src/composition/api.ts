@@ -35,6 +35,10 @@ import type { IdentityProvider } from '../modules/auth/domain/identity';
 import { createIdentityProvider } from './identity';
 import { AccountCreationService } from '../services/account-creation-service';
 import { composeKyc } from './kyc';
+import { composeAuth } from './auth';
+import { authRoutes } from '../modules/auth/adapters/http/routes';
+import { homeRoutes } from '../modules/account/adapters/http/home-routes';
+import { HomeService } from '../modules/account/application/home-service';
 import { accountRoutes } from '../modules/account/adapters/http/routes';
 import { KYC_RAW_BODY_ROUTES, kycRoutes } from '../modules/kyc/adapters/http/routes';
 import { notificationRoutes } from '../modules/notification/adapters/http/routes';
@@ -92,7 +96,9 @@ export async function composeApi(input: {
     },
   });
 
+  const auth = composeAuth({ config, db, logger, clock, identity, limiter });
   const accountCreation = new AccountCreationService({
+    sessions: auth.sessions,
     accounts,
     unitOfWork: new PgAccountCreationUnitOfWork(db),
     intents: new PgIdentityIntentRepository(db),
@@ -119,6 +125,13 @@ export async function composeApi(input: {
       ...kycRoutes(u3.kyc),
       ...accountRoutes(u3.accounts),
       ...notificationRoutes(u3.notifications),
+      ...authRoutes({
+        login: auth.login,
+        sessions: auth.sessions,
+        limiter,
+        refreshPerIpMinute: config.auth.limits.refreshPerIpMinute,
+      }),
+      ...homeRoutes(new HomeService(accounts)),
     ],
     authenticators: {
       draft: draftAuthenticator(registration),

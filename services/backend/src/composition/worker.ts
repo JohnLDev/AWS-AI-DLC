@@ -16,6 +16,9 @@ import { createIdentityProvider } from './identity';
 import type { IdentityProvider } from '../modules/auth/domain/identity';
 import type { OutboxConsumer } from '../platform/outbox/types';
 import { composeKyc } from './kyc';
+import { authCleanupJob } from '../modules/auth/jobs/auth-cleanup';
+import { PgLockoutRepository } from '../modules/auth/adapters/persistence/pg-lockout';
+import { PgTokenFamilyRepository } from '../modules/auth/adapters/persistence/pg-token-family';
 import { kycReconciliationJob } from '../modules/kyc/jobs/kyc-reconciliation';
 import { kycEventCleanupJob } from '../modules/kyc/jobs/kyc-event-cleanup';
 import { mockReviewResolverJob } from '../modules/kyc/jobs/mock-review-resolver';
@@ -68,6 +71,11 @@ export async function composeWorker(input: {
       config.kyc.pollIntervalSeconds,
     ),
     kycEventCleanupJob(u3.store, systemClock),
+    authCleanupJob({
+      lockouts: new PgLockoutRepository(db),
+      families: new PgTokenFamilyRepository(db),
+      clock: systemClock,
+    }),
   ];
   if (u3.mockActive) {
     jobs.push(

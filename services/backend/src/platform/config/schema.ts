@@ -74,6 +74,11 @@ export const envSchema = z.object({
   RATE_LIMIT_KYC_RETRY_PER_ACCOUNT_HOUR: positiveInt(5),
   RATE_LIMIT_ACCOUNT_READ_PER_ACCOUNT_MINUTE: positiveInt(120),
   RATE_LIMIT_WEBHOOK_PER_ORIGIN_MINUTE: positiveInt(600),
+  // U4: acesso. Limites por IP do login e da renovação, e o piso de tempo das respostas de credencial inválida.
+  RATE_LIMIT_LOGIN_PER_IP_MINUTE: positiveInt(20),
+  RATE_LIMIT_LOGIN_CPF_DISTINCT_PER_IP_HOUR: positiveInt(100),
+  RATE_LIMIT_REFRESH_PER_IP_MINUTE: positiveInt(60),
+  LOGIN_FAILURE_MIN_MS: z.coerce.number().int().min(0).max(5000).default(600),
 });
 
 export type RawEnv = z.infer<typeof envSchema>;

@@ -4,6 +4,8 @@ import {
   AdminInitiateAuthCommand,
   AdminSetUserPasswordCommand,
   CognitoIdentityProviderClient,
+  GetTokensFromRefreshTokenCommand,
+  RevokeTokenCommand,
 } from '@aws-sdk/client-cognito-identity-provider';
 import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from 'jose';
 import type { IPolicy } from 'cockatiel';
@@ -14,6 +16,7 @@ import {
   InvalidTokenError,
   type AccessClaims,
   type IdentityProvider,
+  type RefreshedTokens,
   type SessionTokens,
 } from '../../domain/identity';
 
@@ -32,6 +35,13 @@ const TRANSIENT_NAMES = new Set([
   'ServiceUnavailable',
 ]);
 
+/** Respostas do Cognito que significam "refresh token recusado" (vencido, revogado, reusado ou desconhecido). */
+const REFUSED_REFRESH = new Set([
+  'NotAuthorizedException',
+  'UserNotFoundException',
+  'RefreshTokenReuseException',
+  'UnauthorizedException',
+]);
 function errorName(error: unknown): string {
   return (error as { name?: string } | undefined)?.name ?? 'UnknownError';
 }
@@ -151,6 +161,43 @@ export class CognitoIdentityProvider implements IdentityProvider {
     }
   }
 
+  /**
+   * Renovação com `GetTokensFromRefreshToken`, exigida pela rotação de refresh token (U4-NFR-SEG-07). Sem rotação
+   * ligada no app client, o Cognito não devolve novo refresh token e o antigo continua valendo.
+   */
+  async refresh(refreshToken: string): Promise<RefreshedTokens | null> {
+    try {
+      const output = await this.call(() =>
+        this.client.send(
+          new GetTokensFromRefreshTokenCommand({
+            ClientId: this.settings.clientId,
+            RefreshToken: refreshToken,
+          }),
+        ),
+      );
+      const result = output.AuthenticationResult;
+      if (!result?.AccessToken) return null;
+      return {
+        accessToken: result.AccessToken,
+        accessExpiresIn: result.ExpiresIn ?? 900,
+        ...(result.RefreshToken ? { refreshToken: result.RefreshToken } : {}),
+      };
+    } catch (error) {
+      if (REFUSED_REFRESH.has(errorName(error))) return null;
+      throw error;
+    }
+  }
+  /** Idempotente: token já revogado, vencido ou desconhecido conta como sucesso. */
+  async revoke(refreshToken: string): Promise<void> {
+    try {
+      await this.call(() =>
+        this.client.send(new RevokeTokenCommand({ ClientId: this.settings.clientId, Token: refreshToken })),
+      );
+    } catch (error) {
+      if (REFUSED_REFRESH.has(errorName(error)) || errorName(error) === 'InvalidParameterException') return;
+      throw error;
+    }
+  }
   async verifyAccessToken(token: string): Promise<AccessClaims> {
     try {
       const { payload } = await jwtVerify(token, this.jwks, {

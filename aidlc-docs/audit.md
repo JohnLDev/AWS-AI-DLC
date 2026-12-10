@@ -850,3 +850,9 @@ Plano aprovado"
 **AI Response**: Read the Code Generation rules and the code touchpoints (IdentityProvider port, mock and Cognito adapters, AccountCreationService calls to identity, config schema, kyc metrics, migrations). Created aidlc-docs/construction/plans/u4-acesso-code-generation-plan.md with 28 steps in 7 parts (config and database, pure domain, adapters, use cases and API, backend tests, app, Appium, docs and validation) and the story map. Decisions fixed in the plan: IdentityProvider gets only refresh and revoke (the owner of a refresh token comes from the families table, so ownerOf from the Functional Design is dropped), refresh returns an optional new refresh token, the time floor takes an injectable clock and sleep. Execution policy from the user: run only the tests affected by each step and run the full suites once at the end; Appium on the simulator, the iPhone build and kyc:smoke only on request. services/backend/.env stays unopened. Asked the user to approve the plan.
 **Context**: CONSTRUCTION - U4 Acesso - Code Generation Part 1 (planning), awaiting approval.
 ---
+## Construction - U4 Acesso - Code Generation Plan Approval
+**Timestamp**: 2026-12-11T02:00:00Z
+**User Input**: "sim"
+**AI Response**: U4 code generation plan approved (28 steps). Started Part 2 at step 1. Reminders kept: services/backend/.env is not opened; only affected tests run per step with the full suites once at step 28; Appium simulator run, iPhone build and kyc:smoke only on request.
+**Context**: CONSTRUCTION - U4 Acesso - Code Generation Part 2, Step 1.
+---
