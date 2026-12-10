@@ -808,3 +808,15 @@ Plano aprovado"
 **AI Response**: The plan had no [Answer]: filled in; "aprovado" was read as accepting all recommendations (same pattern as the previous stages), so answers 1 to 6 were recorded as A with the note. Generated nfr-requirements.md (security U4-NFR-SEG-01 to 15, performance, scalability, reliability, maintainability, usability, extension compliance) and tech-stack-decisions.md (no new dependency; GetTokensFromRefreshToken and RevokeToken from the existing Cognito SDK; tables login_lockouts and refresh_token_families in migration 004; ownerOf for logout via the families table; Cognito app client rotation as U1b item) under aidlc-docs/construction/u4-acesso/nfr-requirements/.
 **Context**: CONSTRUCTION - U4 Acesso - NFR Requirements complete, awaiting approval.
 ---
+## Construction - U4 Acesso - NFR Requirements Approval
+**Timestamp**: 2026-12-11T00:20:00Z
+**User Input**: "aprovaod"
+**AI Response**: U4 NFR Requirements approved (typo read as "aprovado"). Starting NFR Design for U4.
+**Context**: CONSTRUCTION - U4 Acesso - NFR Design start.
+---
+## Construction - U4 Acesso - NFR Design Plan Prompt
+**Timestamp**: 2026-12-11T00:35:00Z
+**User Input**: (none, plan presented after the NFR Requirements approval)
+**AI Response**: Created aidlc-docs/construction/plans/u4-acesso-nfr-design-plan.md with 5 questions (alarm table, unknown CPF handling with random non-existent username plus a 600 ms floor on credential errors because a fixed dummy user would be locked by Cognito after 5 failures, login event logging with an 8 character key prefix and reduced IP, a single AuthCleanupJob, resilience scenarios RT-17 to RT-21) and 11 decisions taken without asking (atomic reservation transaction, release of the reservation, family recorded at login and at account creation, refresh flow with 12 s grace, logout owner check, shared breaker, floor implementation, session expired reason, migration 004, metrics, runbooks RB-19 to RB-23). Flagged the refinement of R-LGN-04 (non-existent username per call instead of a fixed dummy user).
+**Context**: CONSTRUCTION - U4 Acesso - NFR Design, awaiting answers.
+---
