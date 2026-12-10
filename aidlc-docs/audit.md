@@ -688,3 +688,21 @@ Plano aprovado"
 **AI Response**: Told the user the variable names (DIDIT_API_KEY, DIDIT_WEBHOOK_SECRET, DIDIT_WORKFLOW_ID) and, after checking the Didit help pages, where to find each in the Business Console (Developers, API keys; Developers, Webhooks, Reveal; Identity verification, Workflows) and which workflow blocks to enable (ID document, liveness, face match, NFC off, published). Recorded the clarification answers. Generated aidlc-docs/construction/u3-kyc/functional-design/{business-logic-model,business-rules,domain-entities,frontend-components}.md. Main decisions: state machine with APROVADA final and NEGADA only reopened by a retry; one active session per account with supersession; webhook verification order (rate limit, 1 MB raw body, 300 s timestamp, V2 canonical JSON and raw signatures, constant time); polling of unfinished sessions after 15 min, 24 h give-up with a Validar de novo path that does not spend a retry, 7 d limit for EM_ANALISE; two mock levels (FLAG_KYC_MOCK replaces the Didit decision, ADAPTER_KYC=mock needs no network); retry deadline in calendar months from the last NEGADA in the history with a seconds override only in local and workshop; push only when leaving EM_ANALISE with a fixed text; new nextStep DECLINED_CAN_RETRY; migration 003 with kyc_sessions, kyc_processed_events and push_tokens, no new columns in accounts. Added a pending-dependencies note (EAS projectId, APNs, FCM for real push) and the Gitleaks deferral to aidlc-state.md.
 **Context**: CONSTRUCTION - U3 KYC e notificação - Functional Design, Step 7 (completion message presented, awaiting approval).
 ---
+## Construction - U3 KYC e notificação - Functional Design Approval
+**Timestamp**: 2026-12-10T17:40:00Z
+**User Input**: "APROVA"
+**AI Response**: U3 Functional Design approved. Marked Functional Design as Approved in aidlc-state.md and started NFR Requirements for U3 (planning).
+**Context**: CONSTRUCTION - U3 KYC e notificação - Functional Design complete. Next: NFR Requirements.
+---
+## Construction - U3 KYC e notificação - NFR Requirements Questions
+**Timestamp**: 2026-12-10T17:55:00Z
+**User Input**: (none, continuing after the Functional Design approval)
+**AI Response**: Read the NFR Requirements rules, the U1 and U2 NFR documents and the global NFR section. Checked that expo-notifications ~58.1.11, expo-device ~58.0.5 and expo-camera ~58.0.14 are the Expo SDK 58 bundled versions. Created aidlc-docs/construction/plans/u3-kyc-nfr-requirements-plan.md with 10 questions (performance targets, webhook sync or async, timeouts and breakers, retention, webhook network protection, credential rotation, backend dependencies, app native packages, how to validate the real Didit contract, volume) and 12 assumed decisions. Asked the user to fill the [Answer]: tags.
+**Context**: CONSTRUCTION - U3 KYC e notificação - NFR Requirements, Step 3 (waiting for answers).
+---
+## Construction - U3 KYC e notificação - NFR Requirements Answers and Artifacts
+**Timestamp**: 2026-12-10T18:10:00Z
+**User Input**: "Siga a recomendação para todas"
+**AI Response**: Recorded A for the 10 questions of u3-kyc-nfr-requirements-plan.md (all recommendations) and adopted the 12 assumed decisions. No ambiguity: every answer is the recommended option. Generated aidlc-docs/construction/u3-kyc/nfr-requirements/nfr-requirements.md (security U3-NFR-SEG-01 to 14, performance DES-01 to 06, scalability and availability, reliability with timeouts and breakers, maintainability and tests, usability, extension compliance) and tech-stack-decisions.md (fetch and node:crypto with cockatiel for Didit and Expo, own canonical JSON and add-months, node:http fake servers, kyc:smoke script, expo-notifications ~58.1.11, expo-device ~58.0.5, expo-camera ~58.0.14). Updated plan checkboxes and aidlc-state.md. Presented the NFR Requirements completion message.
+**Context**: CONSTRUCTION - U3 KYC e notificação - NFR Requirements, Step 6 (completion message, awaiting approval).
+---
