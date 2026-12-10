@@ -1,4 +1,4 @@
-import { tap, typeInto, waitForScreen } from './app.ts';
+import { find, tap, typeInto, waitForScreen } from './app.ts';
 import { ADDRESS, PASSWORD, PERSON, SIMULATED_CODE, newPhone } from './data.ts';
 
 /** Passos do cadastro pelo caminho feliz, usados pelos cenários. */
@@ -69,4 +69,14 @@ export async function goTo(
   await submitCode();
   if (screen === 'password') return;
   await submitPassword();
+}
+/** Cria a conta pelo app, do cadastro até a tela de início do KYC. */
+export async function createAccountInApp(cpf: string) {
+  await goTo('consents', cpf);
+  await tap('consents-terms-accept-button');
+  await find('consents-terms-accepted-text');
+  await tap('consents-privacy-accept-button');
+  await find('consents-privacy-accepted-text');
+  await tap('consents-create-account-button');
+  await waitForScreen('kyc-start', 30_000);
 }

@@ -27,7 +27,7 @@ Função pura `verifyDiditWebhook({ rawBody, headers, now, secret })`, sem rede 
 3. Corpo       schema zod do WebhookEnvelope                              -> INVALID_BODY (400)
 ```
 
-- **JSON canônico:** objetos com chaves em ordem crescente de pontos de código, em todos os níveis, sem espaços, strings como o `JSON.stringify` do Node as escreve (Unicode preservado, só o necessário escapado), números como o `JSON.stringify` escreve. Arrays mantêm a ordem. Função própria, com vetores de teste.
+- **JSON canônico:** objetos com chaves em ordem crescente de `Object.keys().sort()` (unidades UTF-16, a ordem da amostra da documentação da Didit), em todos os níveis, sem espaços, strings como o `JSON.stringify` do Node as escreve (Unicode preservado, só o necessário escapado), números como o `JSON.stringify` escreve. Arrays mantêm a ordem. Função própria, com vetores de teste.
 - **Leitura antes da assinatura:** o `JSON.parse` do passo 2 acontece antes de conferir a assinatura, porque o V2 depende do objeto. Corpo que não é JSON falha no passo 2 como `INVALID_SIGNATURE`, para não revelar o motivo.
 - **Tempo constante, sem saída antecipada:** cada candidato é comparado com `timingSafeEqual`, depois de conferir o tamanho. A função calcula **todas** as comparações e só então decide, para o tempo não revelar qual cabeçalho confere.
 - **Risco aceito e mitigado:** se a canonicalização de um número ou de um texto diferir da usada pela Didit, o V2 deixa de conferir. O `X-Signature` sobre os bytes brutos cobre esse caso, e o script de fumaça e o Build and Test conferem o formato real.

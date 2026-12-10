@@ -123,10 +123,10 @@ aidlc-docs/construction/u3-kyc/code/code-summary.md
 - [x] **Step 28:** escrever os testes do app: cada tela e cada `nextStep`, o fluxo de início com o adapter falso (concluído, cancelado, câmera negada e erro), o polling e o tempo limite, a nova tentativa, o registro do push e a regressão dos testes da U2 que terminavam na tela provisória.
 
 ### Parte G: Appium
-- [ ] **Step 29:** escrever os cenários de KYC em `e2e/native/specs/kyc.e2e.ts` com `ADAPTER_KYC=mock`, `ADAPTER_PUSH=mock`, atrasos curtos e `KYC_RETRY_WAIT_SECONDS` pequeno: CPF 0 a 4 chega à `home`, 5 a 7 à tela de negada e depois à nova tentativa, 8 e 9 passam por "em análise" e depois ao resultado, e a sessão volta à tela de início ao reabrir o app. Ajustar o `run-e2e.sh` e os helpers (CPF com o último dígito escolhido). Novo build do app para o iOS, porque há módulos nativos novos.
+- [x] **Step 29:** escrever os cenários de KYC em `e2e/native/specs/kyc.e2e.ts` com `ADAPTER_KYC=mock`, `ADAPTER_PUSH=mock`, atrasos curtos e `KYC_RETRY_WAIT_SECONDS` pequeno: CPF 0 a 4 chega à `home`, 5 a 7 à tela de negada e depois à nova tentativa, 8 e 9 passam por "em análise" e depois ao resultado, e a sessão volta à tela de início ao reabrir o app. Ajustar o `run-e2e.sh` e os helpers (CPF com o último dígito escolhido). Novo build do app para o iOS, porque há módulos nativos novos.
 
 ### Parte H: documentação e validação
-- [ ] **Step 30:** atualizar o `.env.example` e o `README.md` (variáveis, mock, script de fumaça, push e pré-requisitos) e escrever o resumo em `aidlc-docs/construction/u3-kyc/code/code-summary.md`.
+- [x] **Step 30:** atualizar o `.env.example` e o `README.md` (variáveis, mock, script de fumaça, push e pré-requisitos) e escrever o resumo em `aidlc-docs/construction/u3-kyc/code/code-summary.md`.
 - [ ] **Step 31:** validar:
   - instalação limpa, prettier, lint e typecheck
   - testes dos 3 workspaces com 80% de cobertura e a integração

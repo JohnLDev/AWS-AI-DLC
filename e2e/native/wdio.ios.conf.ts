@@ -20,6 +20,8 @@ export const config: WebdriverIO.Config = {
         path.join(BUILD_DIR, 'ios/Build/Products/Release-iphonesimulator/KYCOnboarding.app'),
       'appium:bundleId': IOS_BUNDLE_ID,
       'appium:noReset': true,
+      // O simulador não tem câmera, mas a permissão é pedida: concedê-la evita o alerta do sistema nos cenários do KYC.
+      'appium:permissions': JSON.stringify({ [IOS_BUNDLE_ID]: { camera: 'yes' } }),
       'appium:newCommandTimeout': 240,
       // O primeiro início do WebDriverAgent compila o projeto e pode levar alguns minutos.
       'appium:wdaLaunchTimeout': 480_000,

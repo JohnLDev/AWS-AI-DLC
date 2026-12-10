@@ -14,6 +14,16 @@ export function newCpf(): string {
   return [...base, first, second].join('');
 }
 
+/**
+ * CPF válido cujo último dígito é `lastDigit`. Com `ADAPTER_KYC=mock`, o último dígito decide o resultado:
+ * 0 a 4 aprova, 5 a 7 nega, 8 aprova depois da análise e 9 nega depois da análise (R-MCK-01).
+ */
+export function newCpfEndingWith(lastDigit: number): string {
+  for (;;) {
+    const cpf = newCpf();
+    if (cpf.endsWith(String(lastDigit))) return cpf;
+  }
+}
 export const PASSWORD = 'cavalo azul bateria grampo';
 
 export const PERSON = {

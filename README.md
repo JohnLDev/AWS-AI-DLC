@@ -75,6 +75,15 @@ O `e2e:<plataforma>` gera os peppers, sobe a API local com mocks e limites altos
 
 No GitHub, o workflow `e2e-native` roda o Android em todo PR e o iOS em push na `main` ou por acionamento manual.
 
+### KYC e notificação (U3)
+
+- **Mock (sem Didit nem Expo):** `ADAPTER_KYC=mock` e `ADAPTER_PUSH=mock`. O último dígito do CPF decide: 0 a 4 aprova, 5 a 7 nega, 8 e 9 passam por análise (8 aprova e 9 nega depois de `KYC_MOCK_REVIEW_DELAY_SECONDS`). O resultado chega pelo worker (`npm run dev:worker`), por isso a API e o worker precisam estar de pé. `KYC_RETRY_WAIT_SECONDS` (só `local` e `workshop`) encurta o prazo de 3 meses da nova tentativa.
+- **Didit real (sandbox):** `ADAPTER_KYC=real` exige `DIDIT_API_KEY`, `DIDIT_WEBHOOK_SECRET` (32 caracteres ou mais) e `DIDIT_WORKFLOW_ID` no `services/backend/.env` (nunca no repositório nem em variável `EXPO_PUBLIC_`). Sem túnel, o resultado chega pela consulta periódica; o webhook é coberto pelos testes automatizados.
+- **Teste de fumaça da Didit:** `npm run kyc:smoke --workspace services/backend` cria uma sessão no sandbox e imprime só o status. Gasta crédito da conta Didit, então rode só quando decidir.
+- **Push real:** precisa do `projectId` do Expo (`EXPO_PUBLIC_EAS_PROJECT_ID`, não é segredo), da chave APNs (iOS) e do Firebase FCM v1 (Android) no projeto do Expo. Sem isso o app segue sem push. O simulador não recebe push remoto.
+- **App:** a U3 acrescenta `expo-notifications`, `expo-device` e `expo-camera`, que são módulos nativos: refaça o build (`npx expo prebuild` e `npx expo run:ios`, ou `E2E_REBUILD=1`). O NFC fica desligado (`iosVariant` e `androidVariant` = `core`).
+- **Webhook:** `POST /v1/webhooks/didit`, corpo bruto de até 1 MB, assinatura `X-Signature-V2` (HMAC-SHA256 do JSON canônico) e `X-Timestamp` dentro de 300 s. Na AWS, a regra `SizeRestrictions_BODY` do WAF precisa de exceção para essa rota (U1b).
+
 ## Ambientes e mocks
 
 - `APP_ENV` aceita só `local` ou `workshop`. Qualquer outro valor, ou a ausência dele, impede o processo de iniciar com o log `CONFIG_STARTUP_REFUSED`.

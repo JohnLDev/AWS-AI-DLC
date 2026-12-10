@@ -25,6 +25,16 @@ export PORT="${E2E_API_PORT:-3000}"
 export LOG_LEVEL=warn
 export DATABASE_URL="${DATABASE_URL:-postgres://kyc:kyc_local_only@localhost:5432/kyc}"
 export ADAPTER_IDENTITY=mock
+# U3: sem a Didit nem o Expo Push. O último dígito do CPF decide o resultado (R-MCK-01), com atrasos curtos.
+export ADAPTER_KYC=mock
+export ADAPTER_PUSH=mock
+export KYC_POLL_INTERVAL_SECONDS=3
+export KYC_POLL_MIN_AGE_SECONDS=1
+export KYC_MOCK_REVIEW_DELAY_SECONDS=5
+export KYC_MOCK_RESOLVER_INTERVAL_SECONDS=2
+export KYC_RETRY_WAIT_SECONDS=20
+export RATE_LIMIT_KYC_SESSION_PER_ACCOUNT_HOUR=1000
+export RATE_LIMIT_KYC_RETRY_PER_ACCOUNT_HOUR=1000
 export FLAG_PHONE_CODE_SIMULATED=true
 export PWNED_CHECK_ENABLED=false
 export PHONE_CODE_PEPPER="$(openssl rand -hex 32)"
@@ -42,7 +52,10 @@ node services/backend/dist/scripts/migrate.js
 
 node services/backend/dist/src/entrypoints/api.js >"$ARTIFACTS_DIR/api.log" 2>&1 &
 API_PID=$!
-trap 'kill "$API_PID" 2>/dev/null || true' EXIT
+# O worker aplica o resultado do mock (consulta periódica e revisão), então também precisa estar de pé.
+SERVICE_NAME=worker node services/backend/dist/src/entrypoints/worker.js >"$ARTIFACTS_DIR/worker.log" 2>&1 &
+WORKER_PID=$!
+trap 'kill "$API_PID" "$WORKER_PID" 2>/dev/null || true' EXIT
 
 for _ in $(seq 1 60); do
   if curl -fsS "$E2E_API_URL/health" >/dev/null 2>&1; then break; fi
@@ -67,5 +80,5 @@ status=0
 # Para rodar só alguns cenários, use E2E_GREP (ver wdio.shared.conf.ts).
 npx wdio run "wdio.$PLATFORM.conf.ts" || status=$?
 # O log da API só fica guardado em falha, como os demais artefatos.
-if [ "$status" -eq 0 ]; then rm -f "$ARTIFACTS_DIR/api.log"; fi
+if [ "$status" -eq 0 ]; then rm -f "$ARTIFACTS_DIR/api.log" "$ARTIFACTS_DIR/worker.log"; fi
 exit "$status"
