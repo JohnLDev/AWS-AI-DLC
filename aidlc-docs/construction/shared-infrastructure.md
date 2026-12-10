@@ -15,5 +15,16 @@ Este documento lista os recursos que a U1b (Infraestrutura AWS, adiada) precisa 
 | Parâmetros SSM da U2 | U2 | Idem |
 | Permissões IAM do Cognito para a API e o worker | U2 | Idem |
 | Saída HTTPS para `api.pwnedpasswords.com` | U2 | Idem |
-| CloudWatch (logs, dashboard, alarmes) e tópico SNS | U1, U2 | 13 alarmes da U1 e 6 da U2 |
+| CloudWatch (logs, dashboard, alarmes) e tópico SNS | U1, U2, U3 | 13 alarmes da U1, 6 da U2 e 9 da U3 |
 | GitHub Actions com OIDC e pipeline de deploy (CI-02) | U1 | Pendente na U1b |
+| Segredos `kyc/<ambiente>/didit-api-key`, `didit-webhook-secret` e `expo-access-token` | U3 | `u3-kyc/infrastructure-design/infrastructure-design.md` |
+| Parâmetros SSM da U3 (`DIDIT_WORKFLOW_ID`, `ADAPTER_KYC`, `FLAG_KYC_MOCK`, `ADAPTER_PUSH`, `KYC_*`, limites de taxa) | U3 | Idem |
+| Rota pública `POST /v1/webhooks/didit` no CloudFront: `POST`, sem cache, política de origem com os cabeçalhos de assinatura | U3 | Idem, "Rota do webhook" |
+| WAF: tratamento do corpo grande no caminho do webhook (`SizeRestrictions_BODY` em `Count`, limite de inspeção de até 64 KB) e regra de taxa do caminho | U3 | Idem |
+| Permissões da role `kyc_app` nas tabelas da U3 e `UPDATE` de `accounts` só em `status`, `kyc_retry_count` e `updated_at` | U3 | Idem, "Banco" |
+| Permissões IAM de leitura dos segredos da Didit e do Expo, separadas por task | U3 | Idem, "Permissões IAM" |
+| Saída HTTPS para `verification.didit.me` (API e worker) e `exp.host` (worker) | U3 | Idem, "Rede e saída" |
+| Filtro de métrica do 5xx do webhook e 9 alarmes novos, mais a seção "KYC" no dashboard | U3 | 9 alarmes da U3 |
+| Varredura de segredos no pipeline (Gitleaks, fixada por SHA) | U3 | Adiada pelo usuário na U3 |
+| Projeto do Expo (EAS), chave APNs e credencial FCM | U3 | Fora da AWS. `u3-kyc/infrastructure-design/infrastructure-design.md`, "Aplicativo" |
+| Cadastro da URL do webhook e do segredo no destino da Didit | U3 | Depois do CloudFront. `deployment-architecture.md` |

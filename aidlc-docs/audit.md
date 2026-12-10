@@ -724,3 +724,9 @@ Plano aprovado"
 **AI Response**: Recorded A for the 5 questions of u3-kyc-nfr-design-plan.md and adopted the 12 assumed decisions (no ambiguity). Generated aidlc-docs/construction/u3-kyc/nfr-design/{nfr-design-patterns,logical-components,operations-addendum}.md: route-level raw body for the webhook (rawBodyRoutes with express.raw before the global json parser), pure webhook verifier with constant-time comparison of all candidates and no early exit, account-then-session lock ordering with SKIP LOCKED on the polling selection and one session per transaction, event id idempotency in the same transaction, failure classes for Didit (unavailable counts for the breaker, credential or credit errors do not and raise KycProviderAuthFailed), PostgreSQL rate limit for GET /v1/accounts/me, 9 alarms, business metrics and a KYC dashboard section, jobs 2004 to 2006, LC-U3-01 to 15 with three mermaid sequence diagrams and text alternatives, runbooks RB-13 to RB-18 and resilience tests RT-12 to RT-16. Updated plan checkboxes and aidlc-state.md. Presented the NFR Design completion message.
 **Context**: CONSTRUCTION - U3 KYC e notificação - NFR Design, Step 7 (completion message, awaiting approval).
 ---
+## Construction - U3 KYC e notificação - NFR Design Approval
+**Timestamp**: 2026-12-10T19:05:00Z
+**User Input**: "aprove"
+**AI Response**: U3 NFR Design approved. Marked it as Approved in aidlc-state.md and started Infrastructure Design for U3 (planning).
+**Context**: CONSTRUCTION - U3 KYC e notificação - NFR Design complete. Next: Infrastructure Design.
+---
