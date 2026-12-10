@@ -820,3 +820,9 @@ Plano aprovado"
 **AI Response**: Created aidlc-docs/construction/plans/u4-acesso-nfr-design-plan.md with 5 questions (alarm table, unknown CPF handling with random non-existent username plus a 600 ms floor on credential errors because a fixed dummy user would be locked by Cognito after 5 failures, login event logging with an 8 character key prefix and reduced IP, a single AuthCleanupJob, resilience scenarios RT-17 to RT-21) and 11 decisions taken without asking (atomic reservation transaction, release of the reservation, family recorded at login and at account creation, refresh flow with 12 s grace, logout owner check, shared breaker, floor implementation, session expired reason, migration 004, metrics, runbooks RB-19 to RB-23). Flagged the refinement of R-LGN-04 (non-existent username per call instead of a fixed dummy user).
 **Context**: CONSTRUCTION - U4 Acesso - NFR Design, awaiting answers.
 ---
+## Construction - U4 Acesso - NFR Design Answers and Artifacts
+**Timestamp**: 2026-12-11T01:00:00Z
+**User Input**: "siga as recomendações"
+**AI Response**: Recorded A for questions 1 to 5 in u4-acesso-nfr-design-plan.md. Generated nfr-design-patterns.md (atomic reservation in two short transactions, SessionService with token families and reuse detection with a 12 s grace, equal timing with a per-call non-existent username and a 600 ms floor on credential errors, Cognito resilience, rate limits, alarms and metrics, login event log with an 8 character key prefix, AuthCleanupJob lock 2007, app, performance, extension compliance), logical-components.md (LC-U4-01 to 14 and the login and refresh flows) and operations-addendum.md (RB-19 to RB-23 and RT-17 to RT-21) under aidlc-docs/construction/u4-acesso/nfr-design/. Updated R-LGN-04 in the Functional Design business-rules.md (non-existent username per call plus the time floor instead of a fixed dummy user).
+**Context**: CONSTRUCTION - U4 Acesso - NFR Design complete, awaiting approval.
+---

@@ -25,7 +25,7 @@ A) Adoto a tabela abaixo (valores configuráveis):
 B) Só os alarmes de reuso de refresh token e de breaker aberto.
 X) Other (please describe after [Answer]: tag below)
 **Recomendação:** A. Os limiares são baixos o bastante para o volume do workshop e cobrem os quatro sinais que o SECURITY-14 pede (falhas repetidas, bloqueio, token suspeito e provedor fora).
-[Answer]: 
+[Answer]: A (resposta no chat: "siga as recomendações")
 ## Question 2
 Como tratar o CPF sem conta sem que o Cognito o denuncie pelo tempo ou pelo bloqueio próprio dele?
 A) **Nome inexistente diferente a cada chamada, mais um piso de tempo nas respostas de erro.**
@@ -36,28 +36,28 @@ A) **Nome inexistente diferente a cada chamada, mais um piso de tempo nas respos
 B) **Usuário fictício fixo**, como estava no Functional Design, aceitando que o Cognito pode bloqueá-lo depois de 5 falhas e que a resposta dele fica diferente.
 X) Other (please describe after [Answer]: tag below)
 **Recomendação:** A. O piso de tempo é a defesa que não depende do comportamento interno do Cognito. A troca de "usuário fictício fixo" por "nome inexistente por chamada" preserva o requisito do Functional Design (autenticar um usuário que não existe), então só ajusta a redação da R-LGN-04.
-[Answer]: 
+[Answer]: A (resposta no chat: "siga as recomendações")
 ## Question 3
 O que o log registra de cada tentativa de login (SECURITY-14 pede registro das tentativas de autenticação, sem dado sensível)?
 A) Uma linha por tentativa com: resultado (`LOGIN_OK`, `LOGIN_FAILED`, `LOGIN_LOCKED`), nível de bloqueio, `account_id` só em sucesso, **os 8 primeiros caracteres da chave do bloqueio** (para ligar várias tentativas do mesmo CPF sem identificá-lo), o IP do cliente já reduzido pela U2 (IPv6 em /64) e o `correlationId`. Nunca CPF, senha, tokens nem a chave inteira. Falhas e bloqueios seguem a amostragem da U3 (no máximo 1 linha por motivo a cada 10 s por IP; o resto só soma na métrica).
 B) Sem o prefixo da chave e sem o IP, só o resultado.
 X) Other (please describe after [Answer]: tag below)
 **Recomendação:** A. O prefixo de 8 caracteres de um HMAC não permite recuperar o CPF e permite perceber um ataque a um mesmo CPF. O IP é necessário para investigar abuso, e a retenção dos logs segue a da U1.
-[Answer]: 
+[Answer]: A (resposta no chat: "siga as recomendações")
 ## Question 4
 Quantas rotinas de limpeza no worker a U4 acrescenta?
 A) **Uma só**, `AuthCleanupJob` (trava 2007, a cada hora, lotes de 500, timeout de 2 min), que apaga as linhas de `login_lockouts` sem bloqueio vigente e com última falha há mais de 24 h, e as famílias de `refresh_token_families` com mais de 7 dias.
 B) Duas rotinas separadas, uma por tabela (travas 2007 e 2008).
 X) Other (please describe after [Answer]: tag below)
 **Recomendação:** A. As duas limpezas são pequenas e têm o mesmo ritmo. Uma rotina só reduz o número de travas, de alarmes e de runbooks.
-[Answer]: 
+[Answer]: A (resposta no chat: "siga as recomendações")
 ## Question 5
 Qual o escopo dos cenários de resiliência e de segurança da U4 que o plano de Operations vai executar?
 A) Cinco cenários novos (RT-17 a RT-21): Cognito fora do ar no login, na renovação e no logout (ninguém é bloqueado e o logout sai do mesmo jeito); task encerrada entre a reserva e a resposta (a tentativa conta); 4 tasks com 10 tentativas paralelas do mesmo CPF (no máximo 3 chamadas ao Cognito); reuso de refresh token (família revogada e alarme); e CPF com e sem conta (mesma resposta e diferença de mediana abaixo de 50 ms).
 B) Só os três primeiros.
 X) Other (please describe after [Answer]: tag below)
 **Recomendação:** A. Os dois últimos são os que provam o reuso e a ausência de enumeração, que são os pontos de maior risco da unidade.
-[Answer]: 
+[Answer]: A (resposta no chat: "siga as recomendações")
 ## Decisões que tomei sem perguntar
 Se alguma não servir, diga qual e eu mudo antes de seguir.
 1. **Reserva do bloqueio.** Uma transação curta: `INSERT ... ON CONFLICT DO NOTHING` do registro do CPF e depois `SELECT ... FOR UPDATE` dele. As regras da R-LCK-04 rodam numa função pura sobre o registro lido, e o resultado é gravado com um `UPDATE` na mesma transação. A transação fecha **antes** de chamar o Cognito. Nível de isolamento padrão (`READ COMMITTED`), que basta com o bloqueio da linha. A meta é p95 abaixo de 50 ms.
@@ -74,8 +74,8 @@ Se alguma não servir, diga qual e eu mudo antes de seguir.
 ## Passos do plano
 - [x] Step 1: analisar os requisitos aprovados e os padrões herdados
 - [x] Step 2: gerar as perguntas e as decisões assumidas
-- [ ] Step 3: coletar as respostas e resolver ambiguidades
-- [ ] Step 4: gerar `nfr-design-patterns.md` (reserva atômica, sessão e família de tokens, tempo igual, resiliência, alarmes, métricas e desempenho)
-- [ ] Step 5: gerar `logical-components.md` (componentes novos e os diagramas de fluxo)
-- [ ] Step 6: gerar `operations-addendum.md` (runbooks RB-19 a RB-23 e cenários RT-17 a RT-21)
-- [ ] Step 7: apresentar a mensagem de conclusão e aguardar a aprovação
+- [x] Step 3: coletar as respostas e resolver ambiguidades
+- [x] Step 4: gerar `nfr-design-patterns.md` (reserva atômica, sessão e família de tokens, tempo igual, resiliência, alarmes, métricas e desempenho)
+- [x] Step 5: gerar `logical-components.md` (componentes novos e os diagramas de fluxo)
+- [x] Step 6: gerar `operations-addendum.md` (runbooks RB-19 a RB-23 e cenários RT-17 a RT-21)
+- [x] Step 7: apresentar a mensagem de conclusão e aguardar a aprovação
