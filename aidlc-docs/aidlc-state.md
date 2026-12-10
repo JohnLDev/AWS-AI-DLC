@@ -3,7 +3,7 @@
 ## Project Information
 - **Project Type**: Greenfield
 - **Start Date**: 2026-12-09T14:14:39Z
-- **Current Stage**: CONSTRUCTION - U2 Cadastro e credenciais - Code Generation Part 2 (steps 1 to 29 done; step 30 partial; step 31 pending: Android needs JDK 17)
+- **Current Stage**: CONSTRUCTION - U2 Cadastro e credenciais - Code Generation complete, awaiting approval (Android build and Appium skipped by the user; pending)
 
 ## Workspace State
 - **Existing Code**: No
@@ -62,7 +62,7 @@
 |---|---|---|---|---|---|
 | U1 Plataforma (local) | Approved | Approved | Approved | Partial (AWS deferred to U1b) | Approved |
 | U1b Infraestrutura AWS | n/a | n/a | n/a | Pending (7 questions) | Pending |
-| U2 Cadastro e credenciais | Approved | Approved | Approved | Approved (resources created by U1b) | In progress |
+| U2 Cadastro e credenciais | Approved | Approved | Approved | Approved (resources created by U1b) | Awaiting approval (Android pending) |
 | U3 KYC e notificação | Pending | Pending | Pending | Pending | Pending |
 | U4 Acesso | Pending | Pending | Pending | Pending | Pending |
 

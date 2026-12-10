@@ -165,8 +165,8 @@ O Appium automatiza o **app nativo** pelo XCUITest (iOS) e pelo UiAutomator2 (An
   - actions fixadas por SHA, como no pipeline da U1
 
 ### Parte I: documentação e validação
-- [ ] **Step 30:** atualizar o `.env.example` (peppers, limites, `CLIENT_IP_SOURCE`, `PWNED_CHECK_ENABLED`) e o README (como rodar os testes Appium e os pré-requisitos), e escrever o resumo em `aidlc-docs/construction/u2-cadastro/code/code-summary.md`.
-- [ ] **Step 31:** validar:
+- [x] **Step 30:** atualizar o `.env.example` (peppers, limites, `CLIENT_IP_SOURCE`, `PWNED_CHECK_ENABLED`) e o README (como rodar os testes Appium e os pré-requisitos), e escrever o resumo em `aidlc-docs/construction/u2-cadastro/code/code-summary.md`.
+- [x] **Step 31:** validar:
   - instalação limpa, prettier, lint e typecheck
   - testes dos 3 workspaces com 80% de cobertura
   - integração

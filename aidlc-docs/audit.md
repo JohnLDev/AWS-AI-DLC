@@ -646,3 +646,21 @@ Plano aprovado"
 **AI Response**: Ran format, lint and typecheck before committing, reviewed the changed files for secrets and build output, then committed the U2 work so far (backend, app, e2e/native, workflow, docs) and pushed to origin main. Android validation (JDK 17) and the rest of Step 31 remain open.
 **Context**: CONSTRUCTION - U2 Cadastro e credenciais - Code Generation Part 2, before Step 31 completion.
 ---
+## Construction - U2 Cadastro e credenciais - CI Check Delegated
+**Timestamp**: 2026-12-10T15:35:00Z
+**User Input**: "verifique em sub agente vamos seguir a implementação"
+**AI Response**: Commit 0da0ef0 was pushed to origin main. Delegated the GitHub Actions check (pr run 48579056522 and e2e-native run 48579056534) to a read-only investigate workflow that reports results and failure causes. Continued with Step 30 (code summary) and the local Step 31 validations.
+**Context**: CONSTRUCTION - U2 Cadastro e credenciais - Code Generation Part 2, Steps 30 and 31.
+---
+## Construction - U2 Cadastro e credenciais - Step 30 and local Step 31 validation
+**Timestamp**: 2026-12-10T15:40:00Z
+**User Input**: "Vamos seguir o processo do AI-DLC" / "Vamos continuar"
+**AI Response**: Wrote aidlc-docs/construction/u2-cadastro/code/code-summary.md. Local validation: clean npm ci, then tests of the 3 workspaces (shared 90, backend 124, app 40) and integration (25) all pass; Docker image built (217 MB); container API plus curl flow verified (201 with tokens, CPF_ALREADY_REGISTERED, DRAFT_NOT_FOUND for a completed draft, no CPF, password or token in the log). A first scripted attempt failed because the Docker context was missing in the script, not because of the app. GitHub: pr run on 0da0ef0 succeeded; e2e-native run 48579056534 still running and delegated to the investigate workflow wf_471c544476e38e0c. Runs for c1f4700 and 1b6d655 belong to Dependabot PRs (react 19.3.1, typescript 7.0.2), not to this work. Android build/Appium locally still pending JDK 17.
+**Context**: CONSTRUCTION - U2 Cadastro e credenciais - Code Generation Part 2, Steps 30 and 31.
+---
+## Construction - U2 Cadastro e credenciais - Android Skipped, Completion Presented
+**Timestamp**: 2026-12-10T15:50:00Z
+**User Input**: "Vamos pular essa parte"
+**AI Response**: Skipped the Android build and Appium validation (JDK 17 install) and the wait for the e2e-native CI run. Aborted the investigate workflow wf_471c544476e38e0c. Marked steps 30 and 31 in the plan, with Android recorded as pending in code-summary.md and aidlc-state.md. Committed the documentation and pushed. Presented the U2 "Code Generation Complete" message with the two standard options.
+**Context**: CONSTRUCTION - U2 Cadastro e credenciais - Code Generation, Step 14 (completion message). Awaiting explicit approval.
+---
