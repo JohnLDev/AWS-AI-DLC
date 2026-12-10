@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import type { KycAdapters } from './features/kyc/adapters';
+import { KycProvider } from './features/kyc/KycProvider';
 import { ApiProvider } from './shared/api/ApiProvider';
 import { QueryProvider } from './shared/query/QueryProvider';
 import type { TokenStore } from './shared/secure-store';
@@ -10,11 +12,14 @@ export function AppProviders({
   store,
   baseUrl,
   fetchImpl,
+  kycAdapters,
   children,
 }: {
   store: TokenStore;
   baseUrl: string;
   fetchImpl?: typeof fetch;
+  /** Adapters nativos do KYC (SDK, câmera e push). Os testes passam adapters falsos. */
+  kycAdapters: KycAdapters;
   children: ReactNode;
 }) {
   return (
@@ -22,7 +27,7 @@ export function AppProviders({
       <QueryProvider>
         <SessionProvider store={store}>
           <ApiProvider baseUrl={baseUrl} store={store} fetchImpl={fetchImpl}>
-            {children}
+            <KycProvider adapters={kycAdapters}>{children}</KycProvider>
           </ApiProvider>
         </SessionProvider>
       </QueryProvider>

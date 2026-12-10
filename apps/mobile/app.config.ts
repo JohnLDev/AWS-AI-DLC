@@ -13,7 +13,16 @@ const withE2eCleartext: ConfigPlugin = (config) =>
     return mod;
   });
 
+/**
+ * `getExpoPushTokenAsync` precisa do `projectId` do projeto Expo (EAS). Ele não é segredo e vem da variável pública
+ * `EXPO_PUBLIC_EAS_PROJECT_ID`. Sem ele o app segue sem push (R-APP-06).
+ */
+function withExpoProjectId(config: ExpoConfig): ExpoConfig {
+  const projectId = process.env.EXPO_PUBLIC_EAS_PROJECT_ID;
+  if (!projectId) return config;
+  return { ...config, extra: { ...config.extra, eas: { ...config.extra?.eas, projectId } } };
+}
 export default ({ config }: ConfigContext): ExpoConfig => {
-  const base = config as ExpoConfig;
+  const base = withExpoProjectId(config as ExpoConfig);
   return process.env.E2E_BUILD === '1' ? withE2eCleartext(base) : base;
 };

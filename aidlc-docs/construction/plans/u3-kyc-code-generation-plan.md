@@ -117,10 +117,10 @@ aidlc-docs/construction/u3-kyc/code/code-summary.md
   - limpeza de eventos
 
 ### Parte F: app
-- [ ] **Step 25:** instalar `expo-notifications`, `expo-device` e `expo-camera` com `npx expo install` (versões do SDK 58), acrescentar os plugins ao `app.json` (NFC desligado no plugin da Didit) e o `projectId` do Expo, lido de variável pública não secreta no `app.config.ts`.
-- [ ] **Step 26:** escrever `features/kyc`: cliente da API, `useAccount` (TanStack Query com polling e primeiro plano), `routeForNextStep`, `didit-adapter`, `push` e as mensagens pt-br por `code`.
-- [ ] **Step 27:** escrever as telas `kyc/start`, `waiting`, `in-review`, `declined` e `home`, o redirecionamento da rota inicial pelo `nextStep` e a troca da tela provisória da U2. Acessibilidade, `testID` e área segura.
-- [ ] **Step 28:** escrever os testes do app: cada tela e cada `nextStep`, o fluxo de início com o adapter falso (concluído, cancelado, câmera negada e erro), o polling e o tempo limite, a nova tentativa, o registro do push e a regressão dos testes da U2 que terminavam na tela provisória.
+- [x] **Step 25:** instalar `expo-notifications`, `expo-device` e `expo-camera` com `npx expo install` (versões do SDK 58), acrescentar os plugins ao `app.json` (NFC desligado no plugin da Didit) e o `projectId` do Expo, lido de variável pública não secreta no `app.config.ts`.
+- [x] **Step 26:** escrever `features/kyc`: cliente da API, `useAccount` (TanStack Query com polling e primeiro plano), `routeForNextStep`, `didit-adapter`, `push` e as mensagens pt-br por `code`.
+- [x] **Step 27:** escrever as telas `kyc/start`, `waiting`, `in-review`, `declined` e `home`, o redirecionamento da rota inicial pelo `nextStep` e a troca da tela provisória da U2. Acessibilidade, `testID` e área segura.
+- [x] **Step 28:** escrever os testes do app: cada tela e cada `nextStep`, o fluxo de início com o adapter falso (concluído, cancelado, câmera negada e erro), o polling e o tempo limite, a nova tentativa, o registro do push e a regressão dos testes da U2 que terminavam na tela provisória.
 
 ### Parte G: Appium
 - [ ] **Step 29:** escrever os cenários de KYC em `e2e/native/specs/kyc.e2e.ts` com `ADAPTER_KYC=mock`, `ADAPTER_PUSH=mock`, atrasos curtos e `KYC_RETRY_WAIT_SECONDS` pequeno: CPF 0 a 4 chega à `home`, 5 a 7 à tela de negada e depois à nova tentativa, 8 e 9 passam por "em análise" e depois ao resultado, e a sessão volta à tela de início ao reabrir o app. Ajustar o `run-e2e.sh` e os helpers (CPF com o último dígito escolhido). Novo build do app para o iOS, porque há módulos nativos novos.

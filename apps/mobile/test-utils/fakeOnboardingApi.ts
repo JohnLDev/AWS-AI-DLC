@@ -6,6 +6,7 @@ import {
   personalDataSchema,
   phoneCodeSchema,
   phoneSchema,
+  type AccountView,
   type Address,
   type PersonalData,
 } from '@kyc/shared';
@@ -120,6 +121,20 @@ export function fakeOnboardingApi() {
   const registeredCpfs = new Set<string>();
   const breached = new Set<string>();
   const calls: { method: string; path: string; body: unknown }[] = [];
+  /** Estado do KYC (U3): a conta que `GET /v1/accounts/me` devolve e o que o backend simulado registrou. */
+  const kyc = {
+    account: {
+      accountId: 'acc-1',
+      status: 'AGUARDANDO_VALIDACAO',
+      nextStep: 'START_KYC',
+      retriesLeft: 3,
+      resultDelayed: false,
+    } as AccountView,
+    provider: 'didit' as 'didit' | 'mock',
+    sessionsStarted: 0,
+    sdkCompletions: [] as (string | undefined)[],
+    pushTokens: [] as { token: string; platform: string }[],
+  };
   const overrides: { method: string; path: string; response: () => Response }[] = [];
   let seq = 0;
 
@@ -143,6 +158,39 @@ export function fakeOnboardingApi() {
     }
     if (method === 'GET' && path === '/v1/consent-documents/current') return json(200, DOCUMENTS);
 
+    if (path === '/v1/accounts/me' || path.startsWith('/v1/kyc/') || path.startsWith('/v1/push-tokens/')) {
+      if (!headers.authorization) return problem(401, 'UNAUTHORIZED');
+      switch (`${method} ${path}`) {
+        case 'GET /v1/accounts/me':
+          return json(200, kyc.account);
+        case 'POST /v1/kyc/sessions':
+          if (kyc.account.status !== 'AGUARDANDO_VALIDACAO') return problem(409, 'KYC_NOT_ALLOWED');
+          kyc.sessionsStarted += 1;
+          return json(201, { sessionToken: `sdk-token-${kyc.sessionsStarted}`, provider: kyc.provider });
+        case 'POST /v1/kyc/sessions/current/sdk-completions':
+          kyc.sdkCompletions.push((body as { sdkResult?: string } | undefined)?.sdkResult);
+          kyc.account = { ...kyc.account, nextStep: 'WAIT_RESULT', resultDelayed: false };
+          return json(204);
+        case 'PUT /v1/push-tokens/current':
+          kyc.pushTokens.push(body as { token: string; platform: string });
+          return json(204);
+        default:
+          return problem(404, 'NOT_FOUND');
+      }
+    }
+    if (method === 'POST' && path === '/v1/accounts/me/kyc-retries') {
+      if (!headers.authorization) return problem(401, 'UNAUTHORIZED');
+      if (kyc.account.nextStep !== 'DECLINED_CAN_RETRY') {
+        return problem(422, 'RETRY_TOO_EARLY', { retryAt: kyc.account.retryAvailableAt });
+      }
+      kyc.account = {
+        ...kyc.account,
+        status: 'AGUARDANDO_VALIDACAO',
+        nextStep: 'START_KYC',
+        retriesLeft: kyc.account.retriesLeft - 1,
+      };
+      return json(200, kyc.account);
+    }
     const needsDraft =
       path.startsWith('/v1/registration-drafts/current') ||
       path === '/v1/password-checks' ||
@@ -254,6 +302,11 @@ export function fakeOnboardingApi() {
     registeredCpfs,
     breached,
     calls,
+    kyc,
+    /** Muda a conta que o backend simulado devolve. */
+    setAccount(account: Partial<AccountView>) {
+      kyc.account = { ...kyc.account, ...account };
+    },
     /** A próxima chamada a `method path` recebe esta resposta. */
     respondOnce(
       method: string,

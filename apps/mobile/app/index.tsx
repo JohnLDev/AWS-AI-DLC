@@ -1,11 +1,12 @@
 import { Redirect, useRouter } from 'expo-router';
+import { AccountGate } from '../src/features/kyc/AccountGate';
 import { ActivityIndicator, View } from 'react-native';
 import { resolveInitialRoute, useSession } from '../src/shared/session/SessionProvider';
 import { WelcomeScreen } from '../src/shared/ui/WelcomeScreen';
 
 /**
- * Rota inicial: boas-vindas, retomada do rascunho (CAD-05) ou conta. Até a U3 e a U4, a conta autenticada
- * vai para a tela provisória `kyc/start`.
+ * Rota inicial: boas-vindas, retomada do rascunho (CAD-05) ou conta. A conta autenticada consulta
+ * `GET /v1/accounts/me` e segue pelo `nextStep` (U3).
  */
 export default function Index() {
   const router = useRouter();
@@ -20,7 +21,7 @@ export default function Index() {
     );
   }
   if (route === 'resume-draft') return <Redirect href="/onboarding/resume" />;
-  if (route === 'account') return <Redirect href="/kyc/start" />;
+  if (route === 'account') return <AccountGate screen="index" />;
   return (
     <WelcomeScreen
       onOpenAccount={() => router.push('/onboarding/personal-data')}

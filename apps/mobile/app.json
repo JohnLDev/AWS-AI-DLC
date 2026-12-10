@@ -10,7 +10,9 @@
       "supportsTablet": true,
       "bundleIdentifier": "br.com.luby.kyc",
       "infoPlist": {
-        "NSCameraUsageDescription": "A câmera é usada para fotografar o documento e fazer a prova de vida."
+        "NSCameraUsageDescription": "A câmera é usada para fotografar o documento e fazer a prova de vida.",
+        "NSMicrophoneUsageDescription": "O microfone é usado no vídeo da prova de vida.",
+        "NSPhotoLibraryUsageDescription": "A galeria é usada para enviar a foto do documento, se você preferir."
       }
     },
     "android": {
@@ -27,7 +29,26 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "plugins": ["expo-router", "expo-secure-store", "@didit-protocol/sdk-react-native"],
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "@didit-protocol/sdk-react-native",
+        {
+          "iosVariant": "core",
+          "androidVariant": "core"
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "A câmera é usada para fotografar o documento e fazer a selfie.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      "expo-notifications"
+    ],
     "scheme": "kyc"
   }
 }
