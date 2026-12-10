@@ -22,10 +22,11 @@ export function AccountGate({
   pollUntil?: number;
   children?: (account: AccountView) => ReactNode;
 }) {
-  const { status } = useSession();
+  const { status, expiredReason } = useSession();
   const query = useAccount({ pollUntil });
   // Sem sessão não há conta: volta à rota inicial, que decide entre boas-vindas e rascunho.
-  if (status === 'anonymous') return <Redirect href="/" />;
+  // Sessão vencida (renovação recusada) volta ao login com o aviso (R-APP-05).
+  if (status === 'anonymous') return <Redirect href={expiredReason ? '/sign-in' : '/'} />;
   if (query.isPending) return <Loading testID={`${screen}-loading-indicator`} />;
   if (!query.data) {
     return (

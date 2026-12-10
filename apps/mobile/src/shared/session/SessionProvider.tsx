@@ -3,11 +3,20 @@ import type { SessionTokens, TokenStore } from '../secure-store';
 
 export type SessionStatus = 'loading' | 'anonymous' | 'authenticated';
 
+/** Motivo da saída da sessão sem ação da pessoa: a renovação falhou (R-APP-05). */
+export type ExpiredReason = 'expired' | null;
 export interface SessionState {
   status: SessionStatus;
   hasDraft: boolean;
+  expiredReason: ExpiredReason;
   signIn(tokens: SessionTokens): Promise<void>;
   signOut(): Promise<void>;
+  /** A renovação falhou: apaga a sessão e marca o motivo, para o login mostrar "Sua sessão expirou". */
+  expireSession(): Promise<void>;
+  /** O login já mostrou o aviso de sessão vencida: apaga o motivo, para ele não voltar. */
+  clearExpiredReason(): void;
+  /** Refresh token da sessão atual, para o logout revogá-lo no servidor. */
+  getRefreshToken(): Promise<string | null>;
   setDraftToken(token: string): Promise<void>;
   clearDraft(): Promise<void>;
 }
@@ -18,6 +27,7 @@ const SessionContext = createContext<SessionState | null>(null);
 export function SessionProvider({ store, children }: { store: TokenStore; children: ReactNode }) {
   const [status, setStatus] = useState<SessionStatus>('loading');
   const [hasDraft, setHasDraft] = useState(false);
+  const [expiredReason, setExpiredReason] = useState<ExpiredReason>(null);
 
   useEffect(() => {
     let active = true;
@@ -42,6 +52,7 @@ export function SessionProvider({ store, children }: { store: TokenStore; childr
   const signIn = useCallback(
     async (tokens: SessionTokens) => {
       await store.setSession(tokens);
+      setExpiredReason(null);
       setStatus('authenticated');
     },
     [store],
@@ -50,6 +61,13 @@ export function SessionProvider({ store, children }: { store: TokenStore; childr
     await store.clearSession();
     setStatus('anonymous');
   }, [store]);
+  const expireSession = useCallback(async () => {
+    await store.clearSession();
+    setExpiredReason('expired');
+    setStatus('anonymous');
+  }, [store]);
+  const clearExpiredReason = useCallback(() => setExpiredReason(null), []);
+  const getRefreshToken = useCallback(async () => (await store.getSession())?.refreshToken ?? null, [store]);
   const setDraftToken = useCallback(
     async (token: string) => {
       await store.setDraftToken(token);
@@ -63,8 +81,29 @@ export function SessionProvider({ store, children }: { store: TokenStore; childr
   }, [store]);
 
   const value = useMemo(
-    () => ({ status, hasDraft, signIn, signOut, setDraftToken, clearDraft }),
-    [status, hasDraft, signIn, signOut, setDraftToken, clearDraft],
+    () => ({
+      status,
+      hasDraft,
+      expiredReason,
+      signIn,
+      signOut,
+      expireSession,
+      clearExpiredReason,
+      getRefreshToken,
+      setDraftToken,
+      clearDraft,
+    }),
+    [
+      status,
+      hasDraft,
+      expiredReason,
+      signIn,
+      signOut,
+      expireSession,
+      getRefreshToken,
+      setDraftToken,
+      clearDraft,
+    ],
   );
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }

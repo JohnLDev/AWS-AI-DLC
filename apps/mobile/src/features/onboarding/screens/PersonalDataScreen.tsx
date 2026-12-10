@@ -17,6 +17,7 @@ import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { useSignInPrefill } from '../../auth/SignInPrefill';
 import type { DraftView } from '../api';
 import { fieldMessage } from '../messages';
 import { useOnboarding, useSubmit } from '../OnboardingProvider';
@@ -55,9 +56,10 @@ function toForm(draft: DraftView | null): Form {
 /** Etapa 1 de 6 (CAD-01, CAD-02). */
 export function PersonalDataScreen() {
   const router = useRouter();
+  const prefill = useSignInPrefill();
   const { draft, ensureDraft, applyDraft, api } = useOnboarding();
   const { busy, error, submit } = useSubmit();
-  const { control, handleSubmit, formState, reset } = useForm<Form>({
+  const { control, handleSubmit, formState, reset, getValues } = useForm<Form>({
     resolver: zodResolver(schema),
     mode: 'onTouched',
     defaultValues: toForm(draft),
@@ -192,7 +194,11 @@ export function PersonalDataScreen() {
         <SecondaryButton
           label="Entrar"
           testID="personal-data-sign-in-button"
-          onPress={() => router.replace('/sign-in')}
+          onPress={() => {
+            // R-APP-02: o CPF já digitado vai ao login só em memória, uma vez.
+            prefill.setCpf(normalizeCpf(getValues('cpf')));
+            router.replace('/sign-in');
+          }}
         />
       ) : null}
     </StepScreen>

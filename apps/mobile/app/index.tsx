@@ -10,7 +10,9 @@ import { WelcomeScreen } from '../src/shared/ui/WelcomeScreen';
  */
 export default function Index() {
   const router = useRouter();
-  const { status, hasDraft } = useSession();
+  const { status, hasDraft, expiredReason } = useSession();
+  // Sessão vencida (renovação recusada): volta ao login com o aviso (R-APP-05).
+  if (status === 'anonymous' && expiredReason) return <Redirect href="/sign-in" />;
   const route = resolveInitialRoute(status, hasDraft);
 
   if (route === 'loading') {

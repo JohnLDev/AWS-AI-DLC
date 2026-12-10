@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { Text } from 'react-native';
 import type { AccountView } from '@kyc/shared';
 import { ErrorText, PrimaryButton, StepScreen, styles } from '../../onboarding/ui';
+import { SignOutButton } from '../../auth/SignOutButton';
 import { AccountGate } from '../AccountGate';
 import { ACCOUNT_QUERY_KEY, useKyc } from '../KycProvider';
 import { formatDate, kycErrorInfo } from '../messages';
@@ -53,7 +54,12 @@ function DeclinedContent({ account }: { account: AccountView }) {
   };
 
   return (
-    <StepScreen screen="kyc-declined" title="Não foi possível aprovar sua conta" showBack={false}>
+    <StepScreen
+      screen="kyc-declined"
+      headerAction={<SignOutButton screen="kyc-declined" />}
+      title="Não foi possível aprovar sua conta"
+      showBack={false}
+    >
       {account.nextStep === 'DECLINED_RETRY_LATER' && account.retryAvailableAt ? (
         <Text style={styles.body} testID="kyc-declined-retry-date-text">
           {`Você poderá tentar de novo a partir de ${formatDate(account.retryAvailableAt)}.`}

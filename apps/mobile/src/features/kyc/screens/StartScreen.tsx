@@ -1,5 +1,6 @@
 import { Text } from 'react-native';
 import { ErrorText, PrimaryButton, SecondaryButton, StepScreen, styles } from '../../onboarding/ui';
+import { SignOutButton } from '../../auth/SignOutButton';
 import { AccountGate } from '../AccountGate';
 import { useKyc } from '../KycProvider';
 import { CAMERA_DENIED_MESSAGE } from '../messages';
@@ -18,7 +19,12 @@ function StartContent() {
   const { adapters } = useKyc();
   const { busy, error, cameraDenied, start } = useStartVerification();
   return (
-    <StepScreen screen="kyc-start" title="Validar sua identidade" showBack={false}>
+    <StepScreen
+      screen="kyc-start"
+      headerAction={<SignOutButton screen="kyc-start" />}
+      title="Validar sua identidade"
+      showBack={false}
+    >
       <Text style={styles.body}>
         Para continuar, precisamos validar sua identidade com a foto de um documento com foto e uma selfie.
       </Text>

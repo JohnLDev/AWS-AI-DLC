@@ -34,6 +34,8 @@ export function StepScreen({
   footer,
   showBack = true,
   previous,
+  headerAction,
+  titleTestID,
 }: {
   screen: string;
   step?: number;
@@ -43,6 +45,9 @@ export function StepScreen({
   showBack?: boolean;
   /** Tela anterior, usada quando não há histórico (cadastro retomado direto numa etapa). */
   previous?: OnboardingRoute;
+  /** Ação do canto superior (por exemplo, o botão "Sair", U4). */
+  headerAction?: ReactNode;
+  titleTestID?: string;
 }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -58,6 +63,7 @@ export function StepScreen({
         keyboardShouldPersistTaps="handled"
         testID={`${screen}-screen`}
       >
+        {headerAction ? <View style={styles.headerAction}>{headerAction}</View> : null}
         {showBack && (canGoBack || previous) ? (
           <Pressable
             accessibilityRole="button"
@@ -70,7 +76,7 @@ export function StepScreen({
           </Pressable>
         ) : null}
         {step ? <Progress screen={screen} step={step} /> : null}
-        <Text accessibilityRole="header" style={styles.title}>
+        <Text accessibilityRole="header" style={styles.title} testID={titleTestID}>
           {title}
         </Text>
         {children}
@@ -229,6 +235,7 @@ export const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
   container: { padding: 24, gap: 12, flexGrow: 1 },
   back: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
+  headerAction: { alignSelf: 'flex-end' },
   link: { color: colors.primary, fontSize: 16 },
   title: { fontSize: 22, fontWeight: '600', color: colors.text, marginBottom: 8 },
   muted: { color: colors.muted, fontSize: 14 },

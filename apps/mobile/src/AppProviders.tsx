@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { KycAdapters } from './features/kyc/adapters';
+import { SignInPrefillProvider } from './features/auth/SignInPrefill';
 import { KycProvider } from './features/kyc/KycProvider';
 import { ApiProvider } from './shared/api/ApiProvider';
 import { QueryProvider } from './shared/query/QueryProvider';
@@ -27,7 +28,9 @@ export function AppProviders({
       <QueryProvider>
         <SessionProvider store={store}>
           <ApiProvider baseUrl={baseUrl} store={store} fetchImpl={fetchImpl}>
-            <KycProvider adapters={kycAdapters}>{children}</KycProvider>
+            <SignInPrefillProvider>
+              <KycProvider adapters={kycAdapters}>{children}</KycProvider>
+            </SignInPrefillProvider>
           </ApiProvider>
         </SessionProvider>
       </QueryProvider>

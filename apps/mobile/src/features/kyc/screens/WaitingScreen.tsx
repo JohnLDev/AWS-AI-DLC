@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Text } from 'react-native';
 import { ErrorText, PrimaryButton, StepScreen, styles } from '../../onboarding/ui';
+import { SignOutButton } from '../../auth/SignOutButton';
 import { AccountGate } from '../AccountGate';
 import { useKyc } from '../KycProvider';
 import { WAITING_POLL_LIMIT_MS } from '../useAccount';
@@ -44,7 +45,12 @@ function WaitingContent({
   }, [windowEnd]);
 
   return (
-    <StepScreen screen="kyc-waiting" title="Aguardando o resultado" showBack={false}>
+    <StepScreen
+      screen="kyc-waiting"
+      headerAction={<SignOutButton screen="kyc-waiting" />}
+      title="Aguardando o resultado"
+      showBack={false}
+    >
       <Text style={styles.body}>Estamos validando sua identidade. Isso pode levar alguns minutos.</Text>
       {expired && !resultDelayed ? (
         <Text style={styles.body} testID="kyc-waiting-later-text">

@@ -17,10 +17,16 @@ export function ApiProvider({
   fetchImpl?: typeof fetch;
   children: ReactNode;
 }) {
-  const { signOut } = useSession();
+  const { expireSession } = useSession();
   const client = useMemo(
-    () => createApiClient({ baseUrl, tokenStore: store, fetchImpl, onSessionExpired: () => void signOut() }),
-    [baseUrl, store, fetchImpl, signOut],
+    () =>
+      createApiClient({
+        baseUrl,
+        tokenStore: store,
+        fetchImpl,
+        onSessionExpired: () => void expireSession(),
+      }),
+    [baseUrl, store, fetchImpl, expireSession],
   );
   return <ApiContext.Provider value={client}>{children}</ApiContext.Provider>;
 }

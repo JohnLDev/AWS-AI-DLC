@@ -122,6 +122,14 @@ export function fakeOnboardingApi() {
   const breached = new Set<string>();
   const calls: { method: string; path: string; body: unknown }[] = [];
   /** Estado do KYC (U3): a conta que `GET /v1/accounts/me` devolve e o que o backend simulado registrou. */
+  /** Estado do acesso (U4): as credenciais válidas por CPF e o que o backend simulado registrou. */
+  const auth = {
+    credentials: new Map<string, string>(),
+    firstName: 'Ana' as string | null,
+    logins: [] as { cpf: string; password: string }[],
+    logouts: [] as string[],
+    pushTokenRemovals: 0,
+  };
   const kyc = {
     account: {
       accountId: 'acc-1',
@@ -158,7 +166,24 @@ export function fakeOnboardingApi() {
     }
     if (method === 'GET' && path === '/v1/consent-documents/current') return json(200, DOCUMENTS);
 
-    if (path === '/v1/accounts/me' || path.startsWith('/v1/kyc/') || path.startsWith('/v1/push-tokens/')) {
+    if (path === '/v1/auth/sessions' && method === 'POST') {
+      const { cpf, password } = body as { cpf: string; password: string };
+      auth.logins.push({ cpf, password });
+      if (auth.credentials.get(cpf) !== password) return problem(401, 'INVALID_CREDENTIALS');
+      return json(200, { accessToken: 'access-login', refreshToken: 'refresh-login', accessExpiresIn: 900 });
+    }
+    if (path === '/v1/auth/sessions/refresh') return problem(401, 'INVALID_REFRESH_TOKEN');
+    if (path === '/v1/auth/sessions/current' && method === 'DELETE') {
+      if (!headers.authorization) return problem(401, 'UNAUTHORIZED');
+      auth.logouts.push((body as { refreshToken: string }).refreshToken);
+      return json(204);
+    }
+    if (
+      path === '/v1/accounts/me' ||
+      path === '/v1/home' ||
+      path.startsWith('/v1/kyc/') ||
+      path.startsWith('/v1/push-tokens/')
+    ) {
       if (!headers.authorization) return problem(401, 'UNAUTHORIZED');
       switch (`${method} ${path}`) {
         case 'GET /v1/accounts/me':
@@ -170,6 +195,12 @@ export function fakeOnboardingApi() {
         case 'POST /v1/kyc/sessions/current/sdk-completions':
           kyc.sdkCompletions.push((body as { sdkResult?: string } | undefined)?.sdkResult);
           kyc.account = { ...kyc.account, nextStep: 'WAIT_RESULT', resultDelayed: false };
+          return json(204);
+        case 'GET /v1/home':
+          if (kyc.account.nextStep !== 'HOME') return problem(403, 'ACCOUNT_NOT_APPROVED');
+          return json(200, { firstName: auth.firstName });
+        case 'DELETE /v1/push-tokens/current':
+          auth.pushTokenRemovals += 1;
           return json(204);
         case 'PUT /v1/push-tokens/current':
           kyc.pushTokens.push(body as { token: string; platform: string });
@@ -303,6 +334,21 @@ export function fakeOnboardingApi() {
     breached,
     calls,
     kyc,
+    auth,
+    /** A próxima chamada a `method path` falha como falta de rede. */
+    failOnce(method: string, path: string) {
+      overrides.push({
+        method,
+        path,
+        response: () => {
+          throw new TypeError('Network request failed');
+        },
+      });
+    },
+    /** A próxima chamada a `method path` roda `respond` (que pode mudar o estado do servidor) e devolve o que ele devolver. */
+    respondOnceWith(method: string, path: string, respond: () => Response) {
+      overrides.push({ method, path, response: respond });
+    },
     /** Muda a conta que o backend simulado devolve. */
     setAccount(account: Partial<AccountView>) {
       kyc.account = { ...kyc.account, ...account };
