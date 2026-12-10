@@ -1,0 +1,70 @@
+# AI-DLC State Tracking
+
+## Project Information
+- **Project Type**: Greenfield
+- **Start Date**: 2026-12-09T14:14:39Z
+- **Current Stage**: CONSTRUCTION - U2 Cadastro e credenciais - Code Generation Part 1 Planning (waiting for approval)
+
+## Workspace State
+- **Existing Code**: No
+- **Reverse Engineering Needed**: No
+- **Workspace Root**: /Users/john/Documents/john/AWS-AI-DLC
+
+## Code Location Rules
+- **Application Code**: Workspace root (NEVER in aidlc-docs/)
+- **Documentation**: aidlc-docs/ only
+- **Structure patterns**: See code-generation.md Critical Rules
+
+## Input Documents
+- `vision.md` (Workshop Vision, approved)
+- `tech-env.md` (Technical Environment, approved)
+
+## Extension Configuration
+| Extension | Enabled | Decided At |
+|---|---|---|
+| Security Baseline | Yes | Requirements Analysis |
+| Property-Based Testing | Yes (full enforcement) | Requirements Analysis |
+| Resiliency Baseline | Yes | Requirements Analysis |
+
+## Stage Progress
+### 🔵 INCEPTION PHASE
+- [x] Workspace Detection
+- [ ] Reverse Engineering (skipped, greenfield)
+- [x] Requirements Analysis (approved 2026-12-09)
+- [x] User Stories (approved 2026-12-09)
+- [x] Workflow Planning (approved 2026-12-09; full scope kept, capacity risk accepted)
+- [x] Application Design (approved 2026-12-09)
+- [x] Units Generation (approved 2026-12-09)
+
+## Units of Work
+- U1 Plataforma (43 h)
+- U2 Cadastro e credenciais (19 h)
+- U3 KYC e notificação (25 h)
+- U4 Acesso (14 h)
+- Order: U1, U2, U3, U4; e2e in Build and Test (6 h)
+
+### 🟢 CONSTRUCTION PHASE
+- [ ] Functional Design - EXECUTE
+- [ ] NFR Requirements - EXECUTE
+- [ ] NFR Design - EXECUTE
+- [ ] Infrastructure Design - EXECUTE
+- [ ] Code Generation - EXECUTE
+- [ ] Build and Test - EXECUTE
+### 🟡 OPERATIONS PHASE
+- [ ] Operations - PLACEHOLDER
+
+## Execution Plan Summary
+- **Stages to Execute**: Application Design, Units Generation, Functional Design, NFR Requirements, NFR Design, Infrastructure Design, Code Generation, Build and Test
+- **Stages Skipped**: Reverse Engineering (greenfield)
+
+## Construction Progress
+| Unit | Functional Design | NFR Requirements | NFR Design | Infrastructure Design | Code Generation |
+|---|---|---|---|---|---|
+| U1 Plataforma (local) | Approved | Approved | Approved | Partial (AWS deferred to U1b) | Approved |
+| U1b Infraestrutura AWS | n/a | n/a | n/a | Pending (7 questions) | Pending |
+| U2 Cadastro e credenciais | Approved | Approved | Approved | Approved (resources created by U1b) | Planning |
+| U3 KYC e notificação | Pending | Pending | Pending | Pending | Pending |
+| U4 Acesso | Pending | Pending | Pending | Pending | Pending |
+
+## Deferred Items
+- **U1b Infraestrutura AWS**: Infrastructure Design questions 2, 3, 4, 5, 7, 8, 9; Terraform (INF-01 to INF-08); deploy pipeline (CI-02). Must be completed before Build and Test (e2e needs AWS). Deferred by the user on 2026-12-09. Added by U2 NFR Design: CloudFront origin request policy must forward `CloudFront-Viewer-Address`; DB roles `kyc_migrator` (owner) and `kyc_app` (SELECT/INSERT only on consent and history tables); secrets `PHONE_CODE_PEPPER` and `RATE_LIMIT_PEPPER`; NAT egress to api.pwnedpasswords.com.

@@ -1,0 +1,25 @@
+node_modules/
+dist/
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+# Expo
+apps/mobile/.expo/
+apps/mobile/ios/
+apps/mobile/android/
+apps/mobile/expo-env.d.ts
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+# SBOM and scan outputs
+sbom*.json
+trivy-*.json
+
+# Repositório git próprio de terceiros (skill Working Backwards); não versionar aqui
+.kiro/working-backwards-skill/
