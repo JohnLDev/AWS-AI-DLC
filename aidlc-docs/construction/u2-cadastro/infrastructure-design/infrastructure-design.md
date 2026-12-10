@@ -24,7 +24,7 @@
 | User pool | Plano Essentials. Login por nome de usuário (UUID), sem alias de e-mail nem de telefone, porque o CPF e o celular ficam só no banco da aplicação. |
 | Política de senha | Mínimo de 8 caracteres, sem exigir maiúscula, número ou símbolo (R-PWD-03). A checagem de senha vazada é feita pela aplicação. |
 | Criação de usuário | `AdminCreateUser` com `MessageAction=SUPPRESS`, porque nenhum e-mail ou SMS do Cognito é enviado. Em seguida, `AdminSetUserPassword` com `Permanent=true`. |
-| App client | Sem client secret. Fluxos `ALLOW_ADMIN_USER_PASSWORD_AUTH` e `ALLOW_REFRESH_TOKEN_AUTH` (o segundo é usado na U4). Fluxos de cliente público (SRP, `USER_PASSWORD_AUTH`) desligados. |
+| App client | Sem client secret. Só o fluxo `ALLOW_ADMIN_USER_PASSWORD_AUTH`. Fluxos de cliente público (SRP, `USER_PASSWORD_AUTH`) desligados. `ALLOW_REFRESH_TOKEN_AUTH` fica desligado, porque a rotação de refresh token (U4) usa `GetTokensFromRefreshToken` (corrigido no Infrastructure Design da U4). |
 | Tokens | Access e ID de 15 min, refresh de 7 dias. Rotação do refresh token ligada, para a U4 (AUT-02). |
 | Proteção | `PreventUserExistenceErrors` ligado, e exclusão protegida (`DeletionProtection = ACTIVE`) |
 | MFA | Desligado. Não há contas administrativas no escopo, e a SECURITY-12 exige MFA só para administradores. |

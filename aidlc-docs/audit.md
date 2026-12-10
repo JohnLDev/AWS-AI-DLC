@@ -826,3 +826,15 @@ Plano aprovado"
 **AI Response**: Recorded A for questions 1 to 5 in u4-acesso-nfr-design-plan.md. Generated nfr-design-patterns.md (atomic reservation in two short transactions, SessionService with token families and reuse detection with a 12 s grace, equal timing with a per-call non-existent username and a 600 ms floor on credential errors, Cognito resilience, rate limits, alarms and metrics, login event log with an 8 character key prefix, AuthCleanupJob lock 2007, app, performance, extension compliance), logical-components.md (LC-U4-01 to 14 and the login and refresh flows) and operations-addendum.md (RB-19 to RB-23 and RT-17 to RT-21) under aidlc-docs/construction/u4-acesso/nfr-design/. Updated R-LGN-04 in the Functional Design business-rules.md (non-existent username per call plus the time floor instead of a fixed dummy user).
 **Context**: CONSTRUCTION - U4 Acesso - NFR Design complete, awaiting approval.
 ---
+## Construction - U4 Acesso - NFR Design Approval
+**Timestamp**: 2026-12-11T01:10:00Z
+**User Input**: "aprovado"
+**AI Response**: U4 NFR Design approved. Starting Infrastructure Design for U4.
+**Context**: CONSTRUCTION - U4 Acesso - Infrastructure Design start.
+---
+## Construction - U4 Acesso - Infrastructure Design Artifacts
+**Timestamp**: 2026-12-11T01:30:00Z
+**User Input**: (none, stage executed after the NFR Design approval)
+**AI Response**: Created u4-acesso-infrastructure-design-plan.md (no new questions; every infrastructure choice was already made in earlier stages, 4 steps marked done), infrastructure-design.md (mapping of LC-U4-01 to 14, public auth routes through CloudFront and WAF with a new rate based rule for /v1/auth/, Cognito app client settings, IAM, migration 004 grants, SSM parameters, alarms and costs) and deployment-architecture.md (order, network flow, rollback, local environment). Updated shared-infrastructure.md with the U4 items. Found and corrected a conflict: the U2 Infrastructure Design listed ALLOW_REFRESH_TOKEN_AUTH on, while Cognito docs say refresh token rotation does not work with that flow; the U4 design turns it off and adds a Build and Test check that GetTokensFromRefreshToken works that way (if Cognito requires the flag it is turned on, since the code never calls that flow).
+**Context**: CONSTRUCTION - U4 Acesso - Infrastructure Design complete, awaiting approval.
+---

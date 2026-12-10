@@ -10,7 +10,7 @@ Este documento lista os recursos que a U1b (Infraestrutura AWS, adiada) precisa 
 | ECS Fargate (API com 2 a 4 tasks, worker com 2), blue/green | U1 | NFR Design da U1 |
 | RDS PostgreSQL Multi-AZ | U1 | Classe e versão pendentes (pergunta 3 da U1) |
 | Roles de banco `kyc_migrator` e `kyc_app` | U2 | Imutabilidade (U2 NFR Design, pergunta 5) |
-| Cognito user pool (Essentials) e app client | U1, U2 | `u2-cadastro/infrastructure-design/infrastructure-design.md` |
+| Cognito user pool (Essentials) e app client | U1, U2, U4 | `u2-cadastro/infrastructure-design/infrastructure-design.md` |
 | Segredos `PHONE_CODE_PEPPER`, `RATE_LIMIT_PEPPER` e credenciais do banco | U2 | Idem |
 | Parâmetros SSM da U2 | U2 | Idem |
 | Permissões IAM do Cognito para a API e o worker | U2 | Idem |
@@ -28,3 +28,9 @@ Este documento lista os recursos que a U1b (Infraestrutura AWS, adiada) precisa 
 | Varredura de segredos no pipeline (Gitleaks, fixada por SHA) | U3 | Adiada pelo usuário na U3 |
 | Projeto do Expo (EAS), chave APNs e credencial FCM | U3 | Fora da AWS. `u3-kyc/infrastructure-design/infrastructure-design.md`, "Aplicativo" |
 | Cadastro da URL do webhook e do segredo no destino da Didit | U3 | Depois do CloudFront. `deployment-architecture.md` |
+| App client do Cognito para a U4: só `ALLOW_ADMIN_USER_PASSWORD_AUTH`, rotação de refresh token com tolerância de 10 s, `PreventUserExistenceErrors`, access 15 min e refresh 7 dias | U4 | `u4-acesso/infrastructure-design/infrastructure-design.md`, "Cognito" |
+| WAF: regra de taxa para `/v1/auth/` (por exemplo, 300 por 5 min por IP) | U4 | Idem, "Rotas públicas de acesso" |
+| Permissões da role `kyc_app` em `login_lockouts` e `refresh_token_families` (migração `004`) | U4 | Idem, "Banco" |
+| Parâmetros SSM da U4 (`LOGIN_FAILURE_MIN_MS`, `RATE_LIMIT_LOGIN_*`, `RATE_LIMIT_REFRESH_*`) | U4 | Idem, "Parâmetros" |
+| Filtro de métrica do 5xx do login e 6 alarmes novos, mais a seção "Acesso" no dashboard | U4 | 7 alarmes da U4 (1 já existe da U2) |
+| Teste no Build and Test: `GetTokensFromRefreshToken` com o fluxo `REFRESH_TOKEN_AUTH` desligado e medição de tempo de login com e sem conta | U4 | Idem, "Cognito" |
