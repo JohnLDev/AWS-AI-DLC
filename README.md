@@ -84,6 +84,15 @@ No GitHub, o workflow `e2e-native` roda o Android em todo PR e o iOS em push na 
 - **App:** a U3 acrescenta `expo-notifications`, `expo-device` e `expo-camera`, que são módulos nativos: refaça o build (`npx expo prebuild` e `npx expo run:ios`, ou `E2E_REBUILD=1`). O NFC fica desligado (`iosVariant` e `androidVariant` = `core`).
 - **Webhook:** `POST /v1/webhooks/didit`, corpo bruto de até 1 MB, assinatura `X-Signature-V2` (HMAC-SHA256 do JSON canônico) e `X-Timestamp` dentro de 300 s. Na AWS, a regra `SizeRestrictions_BODY` do WAF precisa de exceção para essa rota (U1b).
 
+### Acesso (U4)
+
+- **Login:** `POST /v1/auth/sessions` com `{ cpf, password }` devolve só os tokens (access de 15 min e refresh de 7 dias). O destino vem de `GET /v1/accounts/me` (`nextStep`). A renovação é `POST /v1/auth/sessions/refresh`, o logout é `DELETE /v1/auth/sessions/current` (JWT e `{ refreshToken }`) e a tela inicial é `GET /v1/home` (só conta aprovada).
+- **Bloqueio por CPF:** 3 senhas erradas seguidas bloqueiam o login (15 min, 30 min, 1 h, 2 h, 4 h, 8 h, 16 h e 24 h, que é o teto). O nível volta a zero depois de um login correto ou de 24 h sem erro. O estado fica em `login_lockouts`, só com o HMAC do CPF. A tentativa é contada antes de ir ao provedor, então tentativas paralelas nunca passam de 3 chamadas.
+- **Sem enumeração de CPF:** CPF com e sem conta recebem a mesma resposta (`401 INVALID_CREDENTIALS`) e o mesmo bloqueio. Respostas de credencial inválida só saem depois de `LOGIN_FAILURE_MIN_MS` (600 ms).
+- **Refresh token:** rotaciona a cada uso. O reuso depois de 12 s revoga toda a sessão de login (tabela `refresh_token_families`, só com hash). O access token continua válido por até 15 minutos depois do logout (risco aceito).
+- **Cognito (U1b):** o app client precisa de rotação de refresh token com tolerância de 10 s, `PreventUserExistenceErrors` e `ALLOW_ADMIN_USER_PASSWORD_AUTH` como único fluxo. Confirmar no Build and Test que `GetTokensFromRefreshToken` funciona com `ALLOW_REFRESH_TOKEN_AUTH` desligado.
+- **Local:** com `ADAPTER_IDENTITY=mock`, a rotação, a tolerância e o reuso rodam em memória (os tokens somem ao reiniciar a API).
+
 ## Ambientes e mocks
 
 - `APP_ENV` aceita só `local` ou `workshop`. Qualquer outro valor, ou a ausência dele, impede o processo de iniciar com o log `CONFIG_STARTUP_REFUSED`.

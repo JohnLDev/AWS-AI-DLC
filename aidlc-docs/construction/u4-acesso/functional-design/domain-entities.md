@@ -26,12 +26,10 @@ Não é tabela. Um par de tokens emitido por um login e a família de refresh to
 ```ts
 interface IdentityProvider {
   // já existentes: createUser, deleteUser, authenticate, verifyAccessToken
-  /** Troca o refresh token por um novo par. null se for inválido, vencido, revogado ou reusado (e então revoga a família). */
+  /** Troca o refresh token por um novo par (o novo refresh token é opcional: sem rotação, o antigo continua valendo). null se for inválido, vencido ou revogado. A detecção de reuso e a revogação da família ficam no `SessionService`, pela tabela de famílias. */
   refresh(refreshToken: string): Promise<SessionTokens | null>;
   /** Idempotente. Revoga o refresh token e a família dele. Token desconhecido conta como sucesso. */
   revoke(refreshToken: string): Promise<void>;
-  /** Dono do refresh token, para o logout conferir que ele é da conta do JWT. null se desconhecido. */
-  ownerOf(refreshToken: string): Promise<string | null>;
 }
 ```
 - O mock guarda `refreshTokens` com `username`, `familyId`, `expiresAt` e `replacedBy`. O Cognito usa rotação de refresh token e `RevokeToken` (o mecanismo exato é confirmado no NFR Design, como previsto em AUT-02).

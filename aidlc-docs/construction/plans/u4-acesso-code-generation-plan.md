@@ -76,11 +76,11 @@ e2e/native/specs/auth.e2e.ts, helpers, scripts/run-e2e.sh
 - [x] **Step 22:** `HomeScreen` com o primeiro nome por `GET /v1/home` e redirecionamento em `403`.
 - [x] **Step 23:** testes do app: tela de login (cada erro e o bloqueio), destino depois do login em cada `nextStep`, sessão vencida, saída (com e sem falha de rede), repasse do CPF, tela inicial com e sem nome, e a regressão dos testes da U2 e da U3 que citam a tela provisória de login.
 ### Parte G: Appium, documentação e validação
-- [ ] **Step 24:** cenários em `e2e/native/specs/auth.e2e.ts` (login em cada status com os CPFs do mock, erro de credencial, bloqueio na terceira tentativa com uma conta nova, logout e reabertura sem sessão) e ajustes do `run-e2e.sh` (limites altos de login por IP).
-- [ ] **Step 25:** atualizar `.env.example`, `README.md` (variáveis, bloqueio, piso de tempo e configuração do Cognito) e escrever o resumo em `aidlc-docs/construction/u4-acesso/code/code-summary.md`.
-- [ ] **Step 26:** corrigir a redação do `unit-of-work`/`business-rules` se a implementação divergir do design (por exemplo, `ownerOf`), registrando a mudança.
-- [ ] **Step 27:** revisar contra o checklist das extensões (Security, Resiliency, PBT) e conferir o log de login em testes: sem CPF, senha, tokens nem a chave inteira.
-- [ ] **Step 28:** validar, uma vez:
+- [x] **Step 24:** cenários em `e2e/native/specs/auth.e2e.ts` (login em cada status com os CPFs do mock, erro de credencial, bloqueio na terceira tentativa com uma conta nova, logout e reabertura sem sessão) e ajustes do `run-e2e.sh` (limites altos de login por IP).
+- [x] **Step 25:** atualizar `.env.example`, `README.md` (variáveis, bloqueio, piso de tempo e configuração do Cognito) e escrever o resumo em `aidlc-docs/construction/u4-acesso/code/code-summary.md`.
+- [x] **Step 26:** corrigir a redação do `unit-of-work`/`business-rules` se a implementação divergir do design (por exemplo, `ownerOf`), registrando a mudança.
+- [x] **Step 27:** revisar contra o checklist das extensões (Security, Resiliency, PBT) e conferir o log de login em testes: sem CPF, senha, tokens nem a chave inteira.
+- [x] **Step 28:** validar, uma vez:
   - prettier, lint e typecheck dos 3 workspaces
   - testes dos 3 workspaces com 80% de cobertura e a integração do backend
   - push e pipeline verde no GitHub

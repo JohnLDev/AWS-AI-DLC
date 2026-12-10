@@ -3,7 +3,7 @@
 ## Project Information
 - **Project Type**: Greenfield
 - **Start Date**: 2026-12-09T14:14:39Z
-- **Current Stage**: CONSTRUCTION - U4 Acesso - Code Generation Part 1 (plan awaiting approval)
+- **Current Stage**: CONSTRUCTION - U4 Acesso - Code Generation complete, awaiting approval (28 of 28 steps)
 
 ## Workspace State
 - **Existing Code**: No
@@ -64,7 +64,7 @@
 | U1b Infraestrutura AWS | n/a | n/a | n/a | Pending (7 questions) | Pending |
 | U2 Cadastro e credenciais | Approved | Approved | Approved | Approved (resources created by U1b) | Approved (Android pending) |
 | U3 KYC e notificação | Approved | Approved | Approved | Approved (resources created by U1b) | Approved (Android, iOS Appium, device build and kyc:smoke pending) |
-| U4 Acesso | Approved | Approved | Approved | Approved (resources created by U1b) | Planning (awaiting plan approval) |
+| U4 Acesso | Approved | Approved | Approved | Approved (resources created by U1b) | Awaiting approval (Android, iOS Appium and Cognito real checks pending) |
 
 ## Local Prerequisites
 - JDK 17 for Android builds and Appium Android tests (machine has JDK 8 and 11).

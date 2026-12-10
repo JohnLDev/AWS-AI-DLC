@@ -89,3 +89,33 @@ export async function createAccountViaApi(cpf: string): Promise<void> {
   });
   await call('POST', '/v1/accounts', draftToken, { password: PASSWORD });
 }
+
+/** Login direto pela API (só para preparar o estado da conta). */
+async function apiRequest(method: string, path: string, token?: string, body?: unknown) {
+  const response = await fetch(`${API_URL}${path}`, {
+    method,
+    headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!response.ok) throw new Error(`${method} ${path} -> ${response.status}`);
+  return response.status === 204 ? undefined : response.json();
+}
+
+/**
+ * Leva a conta ao resultado do mock pela API (o último dígito do CPF decide): inicia a sessão, avisa a conclusão do SDK e
+ * espera o worker aplicar a decisão. Devolve o status final (`APROVADA` ou `NEGADA`).
+ */
+export async function finishKycViaApi(cpf: string): Promise<string> {
+  const tokens = (await apiRequest('POST', '/v1/auth/sessions', undefined, { cpf, password: PASSWORD })) as {
+    accessToken: string;
+  };
+  await apiRequest('POST', '/v1/kyc/sessions', tokens.accessToken, {});
+  await apiRequest('POST', '/v1/kyc/sessions/current/sdk-completions', tokens.accessToken, {});
+  const deadline = Date.now() + 90_000;
+  for (;;) {
+    const account = (await apiRequest('GET', '/v1/accounts/me', tokens.accessToken)) as { status: string };
+    if (account.status === 'APROVADA' || account.status === 'NEGADA') return account.status;
+    if (Date.now() > deadline) throw new Error(`a conta não chegou a um resultado (${account.status})`);
+    await new Promise((resolve) => setTimeout(resolve, 2_000));
+  }
+}

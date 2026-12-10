@@ -80,3 +80,13 @@ export async function createAccountInApp(cpf: string) {
   await tap('consents-create-account-button');
   await waitForScreen('kyc-start', 30_000);
 }
+
+/** Das boas-vindas à tela de login, preenchendo CPF e senha e tocando em "Entrar". */
+export async function signInInApp(cpf: string, password = PASSWORD) {
+  await waitForScreen('welcome');
+  await tap('welcome-sign-in-button');
+  await waitForScreen('sign-in');
+  await typeInto('sign-in-cpf-input', cpf);
+  await typeInto('sign-in-password-input', password);
+  await tap('sign-in-submit-button');
+}
