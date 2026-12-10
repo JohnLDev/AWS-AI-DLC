@@ -1,10 +1,20 @@
 import type { StoredConsentRecord } from '../../consent/domain/record';
-import type { AccountStatus, NewAccount, StatusHistoryEntry } from '../domain/account';
+import type { AccountStatus, NewAccount, StatusHistoryEntry, StatusOrigin } from '../domain/account';
 
 export interface AccountRepository {
   existsByCpf(cpf: string): Promise<boolean>;
   findIdByCpf(cpf: string): Promise<string | null>;
   findStatus(accountId: string): Promise<AccountStatus | null>;
+  /** Estado da conta para `GET /v1/accounts/me` (U3). Nunca devolve dados pessoais. */
+  findState(accountId: string): Promise<AccountState | null>;
+  /** Transição mais recente para `NEGADA` no histórico (R-RTY-02). */
+  lastDeclinedAt(accountId: string): Promise<Date | null>;
+}
+
+export interface AccountState {
+  id: string;
+  status: AccountStatus;
+  retryCount: number;
 }
 
 /** Operações gravadas numa única transação na criação da conta (F-U2-4, passo 6). */
@@ -28,4 +38,44 @@ export interface IdentityIntentRepository {
   delete(accountId: string): Promise<void>;
   findStale(createdBefore: Date, limit: number): Promise<{ accountId: string; failedAttempts: number }[]>;
   recordFailure(accountId: string): Promise<number>;
+}
+
+/** Conta lida com o registro bloqueado (`SELECT ... FOR UPDATE`). O CPF serve só ao mock, e nunca vai para log. */
+export interface LockedAccount extends AccountState {
+  cpf: string;
+}
+
+export interface StatusChange {
+  accountId: string;
+  from: AccountStatus;
+  to: AccountStatus;
+  origin: StatusOrigin;
+  eventId: string | null;
+  now: Date;
+  /** Id da linha do histórico. */
+  historyId: string;
+  /** Nova tentativa: soma 1 a `kyc_retry_count` (R-RTY-04). */
+  incrementRetry?: boolean;
+}
+
+/**
+ * Operações de uma transação que muda o status da conta (R-STS-04). A conta é bloqueada primeiro, e
+ * `changeStatus` grava as três coisas juntas: o novo status, a linha do histórico e o evento `AccountStatusChanged`.
+ */
+export interface AccountStatusTx {
+  lockAccount(accountId: string): Promise<LockedAccount | null>;
+  changeStatus(change: StatusChange): Promise<void>;
+  lastDeclinedAt(accountId: string): Promise<Date | null>;
+}
+
+export interface AccountStatusUnitOfWork {
+  run<T>(work: (tx: AccountStatusTx) => Promise<T>): Promise<T>;
+}
+
+/** Sessão de KYC ativa vista pela conta (R-ACC-02). A conta não conhece o módulo `kyc`. */
+export interface ActiveSessionReader {
+  findActiveSession(accountId: string): Promise<{
+    status: 'ABERTA' | 'SDK_CONCLUIDO' | 'EM_ANALISE';
+    pollStoppedAt: Date | null;
+  } | null>;
 }

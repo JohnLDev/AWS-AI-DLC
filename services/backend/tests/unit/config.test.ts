@@ -1,4 +1,6 @@
 import { evaluateStartup, loadConfig } from '../../src/platform/config';
+import { diditBaseUrlProblem, validateKycSettings } from '../../src/platform/config/kyc';
+import { envSchema } from '../../src/platform/config/schema';
 import { baseEnv } from '../helpers';
 
 const noMocks = {
@@ -39,8 +41,18 @@ describe('evaluateStartup (R1)', () => {
 });
 
 describe('loadConfig', () => {
-  const { ADAPTER_IDENTITY: _identity, ...withoutMocks } = baseEnv;
-  const realEnv = { ...withoutMocks, COGNITO_USER_POOL_ID: 'us-east-1_ABC', COGNITO_CLIENT_ID: 'client-1' };
+  const { ADAPTER_IDENTITY: _identity, ADAPTER_KYC: _kyc, ADAPTER_PUSH: _push, ...withoutMocks } = baseEnv;
+  const DIDIT = {
+    DIDIT_API_KEY: 'api-key-test',
+    DIDIT_WEBHOOK_SECRET: 'w'.repeat(32),
+    DIDIT_WORKFLOW_ID: 'wf-1',
+  };
+  const realEnv = {
+    ...withoutMocks,
+    COGNITO_USER_POOL_ID: 'us-east-1_ABC',
+    COGNITO_CLIENT_ID: 'client-1',
+    ...DIDIT,
+  };
 
   it('carrega a configuração local com mocks desligados por padrão (R1.4)', async () => {
     const config = await loadConfig(realEnv);
@@ -72,7 +84,7 @@ describe('loadConfig', () => {
   });
 
   it('identidade real exige o Cognito; IP pelo CloudFront só com configuração da AWS', async () => {
-    await expect(loadConfig(withoutMocks)).rejects.toThrow(/COGNITO_USER_POOL_ID/);
+    await expect(loadConfig({ ...withoutMocks, ...DIDIT })).rejects.toThrow(/COGNITO_USER_POOL_ID/);
     await expect(loadConfig({ ...baseEnv, CLIENT_IP_SOURCE: 'cloudfront' })).rejects.toThrow(
       /CLIENT_IP_SOURCE/,
     );
@@ -105,6 +117,7 @@ describe('loadConfig', () => {
       PHONE_CODE_PEPPER: baseEnv.PHONE_CODE_PEPPER,
       RATE_LIMIT_PEPPER: baseEnv.RATE_LIMIT_PEPPER,
       ADAPTER_IDENTITY: 'mock',
+      ADAPTER_KYC: 'mock',
       CLIENT_IP_SOURCE: 'cloudfront',
     });
     const config = await loadConfig(
@@ -113,5 +126,91 @@ describe('loadConfig', () => {
     );
     expect(loader).toHaveBeenCalledWith('/kyc/workshop', undefined);
     expect(config).toMatchObject({ appEnv: 'workshop', logLevel: 'warn', clientIpSource: 'cloudfront' });
+  });
+});
+
+describe('loadConfig: KYC e notificação (U3)', () => {
+  const DIDIT = {
+    DIDIT_API_KEY: 'api-key-test',
+    DIDIT_WEBHOOK_SECRET: 'w'.repeat(32),
+    DIDIT_WORKFLOW_ID: 'wf-1',
+  };
+  const realKyc = { ...baseEnv, ADAPTER_KYC: 'real' };
+
+  it('com ADAPTER_KYC=real, a API não inicia sem as três credenciais da Didit (R-CFG-01)', async () => {
+    for (const name of Object.keys(DIDIT)) {
+      const incomplete = { ...realKyc, ...DIDIT, [name]: '' };
+      await expect(loadConfig(incomplete)).rejects.toMatchObject({ reason: 'INVALID_CONFIG' });
+      await expect(loadConfig(incomplete)).rejects.toThrow(new RegExp(name));
+    }
+    await expect(loadConfig({ ...realKyc, ...DIDIT })).resolves.toMatchObject({
+      kyc: { didit: { workflowId: 'wf-1', baseUrl: 'https://verification.didit.me' } },
+    });
+  });
+
+  it('o worker exige a chave e o workflow, mas não o segredo do webhook', async () => {
+    const worker = { ...realKyc, SERVICE_NAME: 'worker', DIDIT_API_KEY: 'k', DIDIT_WORKFLOW_ID: 'wf-1' };
+    await expect(loadConfig(worker)).resolves.toMatchObject({ service: 'worker' });
+    await expect(loadConfig({ ...worker, DIDIT_API_KEY: '' })).rejects.toThrow(/DIDIT_API_KEY/);
+  });
+
+  it('o segredo do webhook precisa de 32 caracteres ou mais, e a mensagem não traz o valor', async () => {
+    const short = 'segredo-curto-demais';
+    const error = await loadConfig({ ...realKyc, ...DIDIT, DIDIT_WEBHOOK_SECRET: short }).catch(
+      (e: Error) => e,
+    );
+    expect(error).toBeInstanceOf(Error);
+    expect((error as Error).message).toMatch(/DIDIT_WEBHOOK_SECRET must have at least 32/);
+    expect((error as Error).message).not.toContain(short);
+  });
+
+  it('com o mock, as credenciais da Didit são dispensadas e os padrões da U3 valem', async () => {
+    const config = await loadConfig(baseEnv);
+    expect(config.kyc).toMatchObject({
+      pollIntervalSeconds: 300,
+      pollMinAgeSeconds: 600,
+      pollUnfinishedAfterSeconds: 900,
+      pollGiveUpHours: 24,
+      reviewPollLimitHours: 168,
+      mockReviewDelaySeconds: 60,
+      retry: { waitMonths: 3, maxRetries: 3 },
+      limits: { sessionPerAccountHour: 5, accountReadPerAccountMinute: 120, webhookPerOriginMinute: 600 },
+    });
+    expect(config.kyc.retry.waitSeconds).toBeUndefined();
+    expect(config.notification.limits.pushTokenPerAccountHour).toBe(20);
+    expect(config.activeMocks).toEqual(expect.arrayContaining(['ADAPTER_KYC', 'ADAPTER_PUSH']));
+  });
+
+  it('variável vazia no .env conta como ausente, e os valores numéricos são validados', async () => {
+    const config = await loadConfig({ ...baseEnv, EXPO_ACCESS_TOKEN: '  ', KYC_RETRY_WAIT_SECONDS: '' });
+    expect(config.notification.expoAccessToken).toBeUndefined();
+    expect(config.kyc.retry.waitSeconds).toBeUndefined();
+    await expect(loadConfig({ ...baseEnv, KYC_RETRY_WAIT_SECONDS: '0' })).rejects.toThrow(
+      /KYC_RETRY_WAIT_SECONDS/,
+    );
+    await expect(loadConfig({ ...baseEnv, KYC_POLL_INTERVAL_SECONDS: 'abc' })).rejects.toThrow(
+      /KYC_POLL_INTERVAL_SECONDS/,
+    );
+    await expect(loadConfig({ ...baseEnv, KYC_RETRY_WAIT_SECONDS: '120' })).resolves.toMatchObject({
+      kyc: { retry: { waitSeconds: 120 } },
+    });
+  });
+
+  it('DIDIT_BASE_URL só aceita https, e fora de local e workshop só o domínio da Didit', async () => {
+    await expect(loadConfig({ ...baseEnv, DIDIT_BASE_URL: 'http://verification.didit.me' })).rejects.toThrow(
+      /DIDIT_BASE_URL must use https/,
+    );
+    expect(diditBaseUrlProblem('https://verification.didit.me', 'production')).toBeNull();
+    expect(diditBaseUrlProblem('https://evil.example.com', 'production')).toMatch(
+      /outside local and workshop/,
+    );
+    expect(diditBaseUrlProblem('https://sandbox.example.com', 'workshop')).toBeNull();
+    expect(diditBaseUrlProblem('não é url', 'local')).toMatch(/valid URL/);
+  });
+
+  it('KYC_RETRY_WAIT_SECONDS é recusada fora de local e workshop (R-CFG-04)', () => {
+    const env = envSchema.parse({ ...baseEnv, KYC_RETRY_WAIT_SECONDS: '120' });
+    expect(validateKycSettings(env, 'workshop')).toBeNull();
+    expect(validateKycSettings(env, 'production')).toMatch(/only accepted in local and workshop/);
   });
 });

@@ -23,4 +23,6 @@ export const baseEnv = {
   PHONE_CODE_PEPPER: TEST_PHONE_PEPPER,
   RATE_LIMIT_PEPPER: TEST_RATE_PEPPER,
   ADAPTER_IDENTITY: 'mock',
+  ADAPTER_KYC: 'mock',
+  ADAPTER_PUSH: 'mock',
 };

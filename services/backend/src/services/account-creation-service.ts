@@ -8,7 +8,7 @@ import {
   CpfAlreadyRegisteredError,
   INITIAL_STATUS,
   type AccountStatus,
-  type NextStep,
+  type AccountCreationNextStep,
 } from '../modules/account/domain/account';
 import type {
   AccountCreationUnitOfWork,
@@ -29,7 +29,7 @@ import { DraftErrors } from '../modules/registration/application/registration-se
 export interface AccountCreationResult {
   accountId: string;
   status: AccountStatus;
-  nextStep: NextStep;
+  nextStep: AccountCreationNextStep;
   tokens?: SessionTokens;
 }
 

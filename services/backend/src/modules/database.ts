@@ -112,6 +112,49 @@ export interface IdentityIntentsTable {
   failed_attempts: ColumnType<number, number | undefined, number>;
 }
 
+type NullableTimestamp = ColumnType<Date | null, Date | string | null | undefined, Date | string | null>;
+
+export interface KycSessionsTable {
+  id: string;
+  account_id: string;
+  provider: 'didit' | 'mock';
+  provider_session_id: string;
+  status: 'ABERTA' | 'SDK_CONCLUIDO' | 'EM_ANALISE' | 'RESOLVIDA' | 'ENCERRADA' | 'SUBSTITUIDA';
+  provider_status: ColumnType<string | null, string | null | undefined, string | null>;
+  attempt: ColumnType<number, number | undefined, number>;
+  created_at: ColumnType<Date, Date | string | undefined, Date | string>;
+  sdk_finished_at: NullableTimestamp;
+  in_review_at: NullableTimestamp;
+  last_polled_at: NullableTimestamp;
+  resolved_at: NullableTimestamp;
+  poll_stopped_at: NullableTimestamp;
+}
+
+export interface KycProcessedEventsTable {
+  event_id: string;
+  session_id: ColumnType<string | null, string | null | undefined, string | null>;
+  source: 'webhook' | 'consulta_periodica' | 'mock';
+  provider_status: string;
+  outcome:
+    | 'APPLIED'
+    | 'NO_CHANGE'
+    | 'SESSION_ENDED'
+    | 'SESSION_UNKNOWN'
+    | 'SESSION_SUPERSEDED'
+    | 'VENDOR_MISMATCH'
+    | 'INVALID_TRANSITION'
+    | 'IGNORED_STATUS';
+  received_at: ColumnType<Date, Date | string | undefined, Date | string>;
+}
+
+export interface PushTokensTable {
+  account_id: string;
+  token: string;
+  platform: 'ios' | 'android';
+  created_at: ColumnType<Date, Date | string | undefined, Date | string>;
+  updated_at: ColumnType<Date, Date | string | undefined, Date | string>;
+}
+
 export interface Database extends PlatformDatabase {
   registration_drafts: RegistrationDraftsTable;
   phone_verification_codes: PhoneVerificationCodesTable;
@@ -122,4 +165,7 @@ export interface Database extends PlatformDatabase {
   account_status_history: AccountStatusHistoryTable;
   rate_limit_counters: RateLimitCountersTable;
   identity_intents: IdentityIntentsTable;
+  kyc_sessions: KycSessionsTable;
+  kyc_processed_events: KycProcessedEventsTable;
+  push_tokens: PushTokensTable;
 }

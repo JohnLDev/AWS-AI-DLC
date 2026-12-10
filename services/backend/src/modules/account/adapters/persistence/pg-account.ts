@@ -1,5 +1,7 @@
-import type { Kysely, Transaction } from 'kysely';
+import { sql, type Kysely, type Transaction } from 'kysely';
 import type { Database } from '../../../database';
+import type { PlatformDatabase } from '../../../../platform/db/schema';
+import { addOutboxEvent } from '../../../../platform/outbox/writer';
 import type { StoredConsentRecord } from '../../../consent/domain/record';
 import {
   CpfAlreadyRegisteredError,
@@ -11,7 +13,12 @@ import type {
   AccountCreationTx,
   AccountCreationUnitOfWork,
   AccountRepository,
+  AccountState,
+  AccountStatusTx,
+  AccountStatusUnitOfWork,
   IdentityIntentRepository,
+  LockedAccount,
+  StatusChange,
 } from '../../application/ports';
 
 const UNIQUE_VIOLATION = '23505';
@@ -40,6 +47,100 @@ export class PgAccountRepository implements AccountRepository {
       .where('id', '=', accountId)
       .executeTakeFirst();
     return (row?.status as AccountStatus | undefined) ?? null;
+  }
+
+  async findState(accountId: string): Promise<AccountState | null> {
+    const row = await this.db
+      .selectFrom('accounts')
+      .select(['id', 'status', 'kyc_retry_count'])
+      .where('id', '=', accountId)
+      .executeTakeFirst();
+    return row ? { id: row.id, status: row.status as AccountStatus, retryCount: row.kyc_retry_count } : null;
+  }
+
+  lastDeclinedAt(accountId: string): Promise<Date | null> {
+    return queryLastDeclinedAt(this.db, accountId);
+  }
+}
+
+async function queryLastDeclinedAt(
+  db: Kysely<Database> | Transaction<Database>,
+  accountId: string,
+): Promise<Date | null> {
+  const row = await db
+    .selectFrom('account_status_history')
+    .select(sql<Date | null>`max(occurred_at)`.as('declined_at'))
+    .where('account_id', '=', accountId)
+    .where('to_status', '=', 'NEGADA')
+    .executeTakeFirst();
+  return row?.declined_at ?? null;
+}
+
+/**
+ * Transação que muda o status da conta (R-STS-04): a conta é bloqueada primeiro e `changeStatus` grava o novo
+ * status, a linha do histórico e o evento do outbox juntos. O módulo `kyc` estende esta classe.
+ */
+export class PgAccountStatusTx implements AccountStatusTx {
+  constructor(protected readonly trx: Transaction<Database>) {}
+
+  async lockAccount(accountId: string): Promise<LockedAccount | null> {
+    const row = await this.trx
+      .selectFrom('accounts')
+      .select(['id', 'status', 'kyc_retry_count', 'cpf'])
+      .where('id', '=', accountId)
+      .forUpdate()
+      .executeTakeFirst();
+    return row
+      ? { id: row.id, status: row.status as AccountStatus, retryCount: row.kyc_retry_count, cpf: row.cpf }
+      : null;
+  }
+
+  async changeStatus(change: StatusChange): Promise<void> {
+    const updated = await this.trx
+      .updateTable('accounts')
+      .set((eb) => ({
+        status: change.to,
+        updated_at: change.now,
+        ...(change.incrementRetry ? { kyc_retry_count: eb('kyc_retry_count', '+', 1) } : {}),
+      }))
+      .where('id', '=', change.accountId)
+      .where('status', '=', change.from)
+      .executeTakeFirst();
+    if (Number(updated.numUpdatedRows) !== 1) throw new Error('account status changed concurrently');
+    await this.trx
+      .insertInto('account_status_history')
+      .values({
+        id: change.historyId,
+        account_id: change.accountId,
+        from_status: change.from,
+        to_status: change.to,
+        origin: change.origin,
+        event_id: change.eventId,
+        occurred_at: change.now,
+      })
+      .execute();
+    // R5.1 da U1: o evento nasce na mesma transação. O payload não leva dado pessoal.
+    await addOutboxEvent(
+      this.trx as unknown as Transaction<PlatformDatabase>,
+      {
+        type: 'AccountStatusChanged',
+        aggregateId: change.accountId,
+        payload: { accountId: change.accountId, from: change.from, to: change.to },
+      },
+      change.now,
+    );
+  }
+
+  lastDeclinedAt(accountId: string): Promise<Date | null> {
+    return queryLastDeclinedAt(this.trx, accountId);
+  }
+}
+
+export class PgAccountStatusUnitOfWork implements AccountStatusUnitOfWork {
+  constructor(private readonly db: Kysely<Database>) {}
+
+  run<T>(work: (tx: AccountStatusTx) => Promise<T>): Promise<T> {
+    return this.db.transaction().execute((trx) => work(new PgAccountStatusTx(trx)));
   }
 }
 

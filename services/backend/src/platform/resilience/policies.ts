@@ -75,3 +75,42 @@ export const expoPolicy = () =>
 export function isCircuitOpen(error: unknown): boolean {
   return error instanceof BrokenCircuitError;
 }
+
+/** Breaker que só conta os erros que `countsAsFailure` aceita (por exemplo, não conta credencial recusada). */
+export function createBreaker(options: {
+  threshold: number;
+  halfOpenAfterMs: number;
+  countsAsFailure: (error: unknown) => boolean;
+}) {
+  return circuitBreaker(handleWhen(options.countsAsFailure), {
+    halfOpenAfter: options.halfOpenAfterMs,
+    breaker: new ConsecutiveBreaker(options.threshold),
+  });
+}
+
+/**
+ * Compõe o breaker (opcional, pode ser compartilhado entre políticas), as repetições (só para o que `retryWhen`
+ * aceita, com recuo exponencial e variação aleatória) e o timeout por tentativa (RESILIENCY-10).
+ */
+export function composePolicy(parts: {
+  timeoutMs: number;
+  breaker?: IPolicy;
+  retries?: { attempts: number; retryWhen: (error: unknown) => boolean; initialDelayMs?: number };
+}): IPolicy {
+  const perAttempt = timeout(parts.timeoutMs, TimeoutStrategy.Aggressive);
+  const retryPolicy =
+    parts.retries && parts.retries.attempts > 0
+      ? retry(handleWhen(parts.retries.retryWhen), {
+          maxAttempts: parts.retries.attempts,
+          backoff: new ExponentialBackoff({
+            initialDelay: parts.retries.initialDelayMs ?? 200,
+            maxDelay: 2_000,
+          }),
+        })
+      : noop;
+  return wrap(parts.breaker ?? noop, retryPolicy, perAttempt);
+}
+
+export function isTimeout(error: unknown): boolean {
+  return error instanceof TaskCancelledError;
+}

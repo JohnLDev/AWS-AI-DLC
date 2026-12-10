@@ -56,49 +56,49 @@ aidlc-docs/construction/u3-kyc/code/code-summary.md
 ## Etapas
 
 ### Parte A: base compartilhada e configuração
-- [ ] **Step 1:** criar `packages/shared/src/account.ts` com `ACCOUNT_STATUSES`, `NextStep` (os 7 valores do Functional Design) e `AccountView`, exportar no `index.ts`, e usar nos tipos do backend e do app. Testes de exemplo.
-- [ ] **Step 2:** acrescentar ao schema e ao `loadConfig` as variáveis da U3 (`DIDIT_*`, `KYC_*`, `EXPO_ACCESS_TOKEN` e os limites de taxa, incluindo `RATE_LIMIT_ACCOUNT_READ_PER_ACCOUNT_MINUTE`), a seção `kyc` e `notification` do `AppConfig` e as regras R-CFG: modo real exige as três credenciais da Didit (segredo do webhook com 32 caracteres ou mais), `DIDIT_BASE_URL` só `https` e, fora de `local` e `workshop`, só `verification.didit.me`, e `KYC_RETRY_WAIT_SECONDS` só em `local` e `workshop`. Testes de configuração.
-- [ ] **Step 3:** acrescentar à lista de campos ocultos do logger `x-api-key`, `x-signature`, `x-signature-v2` (e as variantes `-previous`), `session_token`, `sessionToken`, `DIDIT_API_KEY` e `DIDIT_WEBHOOK_SECRET`, com o mascaramento do token do Expo e do `provider_session_id`. Atualizar o `.env.example` só com os **nomes**, vazios (U3-NFR-SEG-03).
-- [ ] **Step 4:** criar `rawBodyRoutes` em `createHttpApp`: `express.raw` com limite próprio montado antes do `express.json` só nos caminhos listados. Testes: o handler recebe `Buffer`, o limite de 1 MB vale só na rota, as outras continuam em 100 KB, e a rota listada precisa existir.
-- [ ] **Step 5:** escrever a migração `003_kyc` (tabelas, restrições `CHECK` dos status e dos provedores, e os índices da seção 12 do NFR Design, incluindo o índice único parcial de sessão ativa), registrá-la em `migrations/index.ts` e acrescentar os tipos das tabelas ao `Database`.
+- [x] **Step 1:** criar `packages/shared/src/account.ts` com `ACCOUNT_STATUSES`, `NextStep` (os 7 valores do Functional Design) e `AccountView`, exportar no `index.ts`, e usar nos tipos do backend e do app. Testes de exemplo.
+- [x] **Step 2:** acrescentar ao schema e ao `loadConfig` as variáveis da U3 (`DIDIT_*`, `KYC_*`, `EXPO_ACCESS_TOKEN` e os limites de taxa, incluindo `RATE_LIMIT_ACCOUNT_READ_PER_ACCOUNT_MINUTE`), a seção `kyc` e `notification` do `AppConfig` e as regras R-CFG: modo real exige as três credenciais da Didit (segredo do webhook com 32 caracteres ou mais), `DIDIT_BASE_URL` só `https` e, fora de `local` e `workshop`, só `verification.didit.me`, e `KYC_RETRY_WAIT_SECONDS` só em `local` e `workshop`. Testes de configuração.
+- [x] **Step 3:** acrescentar à lista de campos ocultos do logger `x-api-key`, `x-signature`, `x-signature-v2` (e as variantes `-previous`), `session_token`, `sessionToken`, `DIDIT_API_KEY` e `DIDIT_WEBHOOK_SECRET`, com o mascaramento do token do Expo e do `provider_session_id`. Atualizar o `.env.example` só com os **nomes**, vazios (U3-NFR-SEG-03).
+- [x] **Step 4:** criar `rawBodyRoutes` em `createHttpApp`: `express.raw` com limite próprio montado antes do `express.json` só nos caminhos listados. Testes: o handler recebe `Buffer`, o limite de 1 MB vale só na rota, as outras continuam em 100 KB, e a rota listada precisa existir.
+- [x] **Step 5:** escrever a migração `003_kyc` (tabelas, restrições `CHECK` dos status e dos provedores, e os índices da seção 12 do NFR Design, incluindo o índice único parcial de sessão ativa), registrá-la em `migrations/index.ts` e acrescentar os tipos das tabelas ao `Database`.
 
 ### Parte B: domínio (lógica pura)
-- [ ] **Step 6:** escrever o domínio da conta:
+- [x] **Step 6:** escrever o domínio da conta:
   - `status-machine.ts`: tabela de transições e `evaluateTransition` (R-STS-01 a 03)
   - `next-step.ts`: `deriveNextStep` total (R-ACC-02 e 03)
   - `retry-deadline.ts`: soma de meses de calendário em UTC com clamp do último dia (R-RTY-02) e a escolha entre meses e segundos
-- [ ] **Step 7:** escrever o domínio do `kyc`:
+- [x] **Step 7:** escrever o domínio do `kyc`:
   - `session.ts`: estados da sessão e transições
   - `provider-outcome.ts`: tradução dos status da Didit (texto exato) para `ProviderOutcome` (R-WHK-06)
   - `mock-policy.ts`: o mapa do último dígito do CPF (R-MCK-01)
   - `canonical-json.ts` e `webhook-verifier.ts`: função pura com `X-Timestamp`, assinaturas V2 e bruta e as `-Previous`, comparação em tempo constante sem saída antecipada (R-WHK-03 e 04)
   - geradores dos `event_id` sintéticos (`poll:` e `mock:`)
-- [ ] **Step 8:** escrever o domínio da `notification`: formato do token do Expo (R-PSH-01), a mensagem fixa (R-PSH-06) e `shouldNotify(from, to)` (R-PSH-05).
+- [x] **Step 8:** escrever o domínio da `notification`: formato do token do Expo (R-PSH-01), a mensagem fixa (R-PSH-06) e `shouldNotify(from, to)` (R-PSH-05).
 
 ### Parte C: portas e adapters
-- [ ] **Step 9:** definir as portas (`KycProvider`, `PushSender`, repositórios do KYC, do token de push e as extensões do `AccountRepository` com `lockById`, histórico e contador) e o tipo `AccountCreationNextStep` da U2, sem mudar o comportamento dela.
-- [ ] **Step 10:** escrever os repositórios Kysely: sessões (`FOR UPDATE`, `SKIP LOCKED`, substituição), eventos processados (inserção que detecta duplicidade, limpeza), tokens de push (troca de conta na mesma transação) e as consultas da conta e do histórico (última negação).
-- [ ] **Step 11:** escrever o `DiditKycProvider` (`fetch` e `cockatiel`: timeouts, repetição só na leitura, breaker, classes de falha indisponível, credencial e inesperada, `Retry-After`) e o `MockKycProvider`.
-- [ ] **Step 12:** escrever o `ExpoPushSender` (timeout, breaker, ticket, `DeviceNotRegistered`) e o `MockPushSender`.
-- [ ] **Step 13:** escrever o amostrador de logs (1 linha por motivo a cada 10 s por origem) e as métricas EMF do KYC (operação e negócio, sem dado pessoal).
+- [x] **Step 9:** definir as portas (`KycProvider`, `PushSender`, repositórios do KYC, do token de push e as extensões do `AccountRepository` com `lockById`, histórico e contador) e o tipo `AccountCreationNextStep` da U2, sem mudar o comportamento dela.
+- [x] **Step 10:** escrever os repositórios Kysely: sessões (`FOR UPDATE`, `SKIP LOCKED`, substituição), eventos processados (inserção que detecta duplicidade, limpeza), tokens de push (troca de conta na mesma transação) e as consultas da conta e do histórico (última negação).
+- [x] **Step 11:** escrever o `DiditKycProvider` (`fetch` e `cockatiel`: timeouts, repetição só na leitura, breaker, classes de falha indisponível, credencial e inesperada, `Retry-After`) e o `MockKycProvider`.
+- [x] **Step 12:** escrever o `ExpoPushSender` (timeout, breaker, ticket, `DeviceNotRegistered`) e o `MockPushSender`.
+- [x] **Step 13:** escrever o amostrador de logs (1 linha por motivo a cada 10 s por origem) e as métricas EMF do KYC (operação e negócio, sem dado pessoal).
 
 ### Parte D: casos de uso e API
-- [ ] **Step 14:** escrever o `KycDecisionService` (F-U3-5): troca pelo mock, evento processado, bloqueios (conta e depois sessão), transição, histórico, sessão, outbox e métricas, tudo numa transação.
-- [ ] **Step 15:** escrever o `KycService`: `startSession` (R-SES-01 a 06), `markSdkFinished` (R-SES-07) e `handleWebhook` (R-WHK-01 a 10, com a sessão encerrada da R-SES-09).
-- [ ] **Step 16:** escrever o `AccountService`: `getMyAccount` (R-ACC) e `requestKycRetry` (R-RTY), com bloqueio da conta.
-- [ ] **Step 17:** escrever o `NotificationService`: registro e remoção do token (R-PSH-01 a 04) e o consumidor de `AccountStatusChanged` (R-PSH-05 a 08).
-- [ ] **Step 18:** escrever as 7 rotas HTTP com schemas estritos, conferência do `accountId` do corpo (`403`), limites de taxa por conta e por origem, e a rota pública do webhook com o motivo documentado e `rawBodyRoutes`.
-- [ ] **Step 19:** escrever as rotinas do worker (`KycReconciliationJob` 2004, `MockReviewResolverJob` 2005 só com mock, `KycEventCleanupJob` 2006) e a composição: `composeApi` e `composeWorkerJobs` ganham os módulos novos, e o `entrypoints/worker.ts` registra o consumidor `AccountStatusChanged`. A API passa a informar `rawBodyRoutes` ao `createHttpApp`.
-- [ ] **Step 20:** escrever `scripts/kyc-smoke.ts` e o script `npm run kyc:smoke`: cria uma sessão no sandbox, lê a decisão e imprime só o status, sem chave, token nem `session_id` completo. **Não rodar sem autorização do usuário.**
+- [x] **Step 14:** escrever o `KycDecisionService` (F-U3-5): troca pelo mock, evento processado, bloqueios (conta e depois sessão), transição, histórico, sessão, outbox e métricas, tudo numa transação.
+- [x] **Step 15:** escrever o `KycService`: `startSession` (R-SES-01 a 06), `markSdkFinished` (R-SES-07) e `handleWebhook` (R-WHK-01 a 10, com a sessão encerrada da R-SES-09).
+- [x] **Step 16:** escrever o `AccountService`: `getMyAccount` (R-ACC) e `requestKycRetry` (R-RTY), com bloqueio da conta.
+- [x] **Step 17:** escrever o `NotificationService`: registro e remoção do token (R-PSH-01 a 04) e o consumidor de `AccountStatusChanged` (R-PSH-05 a 08).
+- [x] **Step 18:** escrever as 7 rotas HTTP com schemas estritos, conferência do `accountId` do corpo (`403`), limites de taxa por conta e por origem, e a rota pública do webhook com o motivo documentado e `rawBodyRoutes`.
+- [x] **Step 19:** escrever as rotinas do worker (`KycReconciliationJob` 2004, `MockReviewResolverJob` 2005 só com mock, `KycEventCleanupJob` 2006) e a composição: `composeApi` e `composeWorkerJobs` ganham os módulos novos, e o `entrypoints/worker.ts` registra o consumidor `AccountStatusChanged`. A API passa a informar `rawBodyRoutes` ao `createHttpApp`.
+- [x] **Step 20:** escrever `scripts/kyc-smoke.ts` e o script `npm run kyc:smoke`: cria uma sessão no sandbox, lê a decisão e imprime só o status, sem chave, token nem `session_id` completo. **Não rodar sem autorização do usuário.**
 
 ### Parte E: testes do backend
-- [ ] **Step 21:** escrever os testes unitários e de contrato:
+- [x] **Step 21:** escrever os testes unitários e de contrato:
   - máquina de estados, `nextStep` e soma de meses, com os exemplos da fronteira (31/01, 29/02, virada de ano)
   - verificador do webhook com vetores gerados pelo algoritmo documentado (JSON canônico e bytes brutos, cabeçalho e `-Previous`, tempo, assinatura errada e corpo inválido)
   - `DiditKycProvider` e `ExpoPushSender` contra servidores `node:http` falsos (sucesso, `5xx`, timeout, `401`, `429` com `Retry-After`)
   - o mapa do mock, a tradução dos status da Didit e a mensagem do push
-- [ ] **Step 22:** escrever os testes de casos de uso com repositórios em memória (estendendo `tests/support/memory.ts`): cada cenário Gherkin das histórias KYC e NOT, incluindo os negativos e os de abuso (IDOR, sessão de outra conta, conta aprovada, assinatura inválida, repetição, sessão desconhecida, `VENDOR_MISMATCH`, transição proibida, nova tentativa antes do prazo e no limite). Testes das rotas HTTP, das rotinas e do consumidor do push.
-- [ ] **Step 23:** escrever os testes de propriedades (fast-check, seed registrada):
+- [x] **Step 22:** escrever os testes de casos de uso com repositórios em memória (estendendo `tests/support/memory.ts`): cada cenário Gherkin das histórias KYC e NOT, incluindo os negativos e os de abuso (IDOR, sessão de outra conta, conta aprovada, assinatura inválida, repetição, sessão desconhecida, `VENDOR_MISMATCH`, transição proibida, nova tentativa antes do prazo e no limite). Testes das rotas HTTP, das rotinas e do consumidor do push.
+- [x] **Step 23:** escrever os testes de propriedades (fast-check, seed registrada):
   - máquina de estados contra um modelo, e o histórico reproduz o status atual (PBT-06)
   - idempotência: o mesmo evento duas vezes, e webhook mais consulta (PBT-04)
   - mapa do mock: todo dígito leva a um resultado (PBT-05)

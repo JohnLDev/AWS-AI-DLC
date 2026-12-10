@@ -11,6 +11,7 @@
     "dev:worker": "npm run build && node --env-file-if-exists=.env dist/src/entrypoints/worker.js",
     "migrate": "node --env-file-if-exists=.env dist/scripts/migrate.js",
     "outbox:reprocess": "node --env-file-if-exists=.env dist/scripts/outbox-reprocess.js",
+    "kyc:smoke": "npm run build && node --env-file-if-exists=.env dist/scripts/kyc-smoke.js",
     "start:api": "node dist/src/entrypoints/api.js",
     "start:worker": "node dist/src/entrypoints/worker.js",
     "test": "jest --coverage",

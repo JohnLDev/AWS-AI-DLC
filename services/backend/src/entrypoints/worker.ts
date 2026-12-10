@@ -4,9 +4,7 @@ import { OutboxDispatcher } from '../platform/outbox/dispatcher';
 import { JobScheduler } from '../platform/jobs/scheduler';
 import { runJobOnce } from '../platform/jobs/runner';
 import { poolConfig } from '../platform/db/database';
-import type { JobDefinition } from '../platform/jobs/types';
-import type { OutboxConsumer } from '../platform/outbox/types';
-import { composeWorkerJobs } from '../composition/worker';
+import { composeWorker } from '../composition/worker';
 import type { Kysely } from 'kysely';
 import type { Database } from '../modules/database';
 
@@ -16,9 +14,8 @@ async function main(): Promise<void> {
   const runtime = await bootstrap('worker');
   const { config, logger, db } = runtime;
 
-  // As fatias U2 a U4 registram consumidores e rotinas aqui.
-  const consumers: Record<string, OutboxConsumer> = {};
-  const jobs: JobDefinition[] = await composeWorkerJobs({
+  // As fatias registram consumidores e rotinas em `composeWorker`.
+  const { jobs, consumers } = await composeWorker({
     config,
     db: db as unknown as Kysely<Database>,
     logger,

@@ -8,6 +8,11 @@ const boolFromString = z
 // R1.4: mocks desligados por padrão. O modo mock só vale com configuração explícita.
 const adapterMode = z.enum(['mock', 'real']).default('real');
 
+const emptyToUndefined = (value: unknown) =>
+  typeof value === 'string' && value.trim() === '' ? undefined : value;
+const optionalText = z.preprocess(emptyToUndefined, z.string().trim().min(1).optional());
+const positiveInt = (fallback: number) => z.coerce.number().int().min(1).default(fallback);
+
 /** Variáveis de ambiente lidas na inicialização (E1). Segredos nunca têm valor padrão. */
 export const envSchema = z.object({
   APP_ENV: z.string().optional(),
@@ -46,6 +51,29 @@ export const envSchema = z.object({
   COGNITO_USER_POOL_ID: z.string().optional(),
   COGNITO_CLIENT_ID: z.string().optional(),
   AWS_REGION: z.string().default('us-east-1'),
+
+  // U3: KYC e notificação. Uma variável vazia no .env conta como ausente.
+  DIDIT_API_KEY: optionalText,
+  DIDIT_WEBHOOK_SECRET: optionalText,
+  DIDIT_WORKFLOW_ID: optionalText,
+  DIDIT_BASE_URL: z.string().url().default('https://verification.didit.me'),
+  KYC_POLL_INTERVAL_SECONDS: positiveInt(300),
+  KYC_POLL_MIN_AGE_SECONDS: positiveInt(600),
+  KYC_POLL_UNFINISHED_AFTER_SECONDS: positiveInt(900),
+  KYC_POLL_GIVE_UP_HOURS: positiveInt(24),
+  KYC_REVIEW_POLL_LIMIT_HOURS: positiveInt(168),
+  KYC_MOCK_REVIEW_DELAY_SECONDS: positiveInt(60),
+  KYC_MOCK_RESOLVER_INTERVAL_SECONDS: positiveInt(15),
+  KYC_RETRY_WAIT_MONTHS: positiveInt(3),
+  KYC_RETRY_WAIT_SECONDS: z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).optional()),
+  KYC_MAX_RETRIES: z.coerce.number().int().min(0).max(10).default(3),
+  EXPO_ACCESS_TOKEN: optionalText,
+  RATE_LIMIT_KYC_SESSION_PER_ACCOUNT_HOUR: positiveInt(5),
+  RATE_LIMIT_KYC_SDK_DONE_PER_ACCOUNT_HOUR: positiveInt(20),
+  RATE_LIMIT_PUSH_TOKEN_PER_ACCOUNT_HOUR: positiveInt(20),
+  RATE_LIMIT_KYC_RETRY_PER_ACCOUNT_HOUR: positiveInt(5),
+  RATE_LIMIT_ACCOUNT_READ_PER_ACCOUNT_MINUTE: positiveInt(120),
+  RATE_LIMIT_WEBHOOK_PER_ORIGIN_MINUTE: positiveInt(600),
 });
 
 export type RawEnv = z.infer<typeof envSchema>;

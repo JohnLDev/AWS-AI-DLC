@@ -1,6 +1,13 @@
 import { envSchema } from './schema';
 import { evaluateStartup, type AppEnv, type MockSettings } from './environment';
 import { loadFromAws } from './aws-source';
+import {
+  buildKycConfig,
+  buildNotificationConfig,
+  validateKycSettings,
+  type KycConfig,
+  type NotificationConfig,
+} from './kyc';
 
 export interface AppConfig {
   appEnv: AppEnv;
@@ -13,6 +20,8 @@ export interface AppConfig {
   activeMocks: string[];
   clientIpSource: 'socket' | 'cloudfront';
   registration: RegistrationConfig;
+  kyc: KycConfig;
+  notification: NotificationConfig;
 }
 
 export interface RegistrationConfig {
@@ -87,6 +96,9 @@ export async function loadConfig(
     );
   }
 
+  const kycProblem = validateKycSettings(env, decision.appEnv);
+  if (kycProblem) throw new StartupRefusedError('INVALID_CONFIG', kycProblem);
+
   return {
     appEnv: decision.appEnv,
     service: env.SERVICE_NAME,
@@ -119,6 +131,8 @@ export async function loadConfig(
         region: env.AWS_REGION,
       },
     },
+    kyc: buildKycConfig(env),
+    notification: buildNotificationConfig(env),
   };
 }
 

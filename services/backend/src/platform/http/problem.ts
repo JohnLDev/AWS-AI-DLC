@@ -44,12 +44,14 @@ export const Errors = {
     new ApiError(429, 'RATE_LIMITED', 'Too many requests', 'Too many requests. Try again later.', {
       retryAt,
     }),
-  providerUnavailable: () =>
+  forbidden: () => new ApiError(403, 'FORBIDDEN', 'Forbidden', 'You cannot access this resource.'),
+  providerUnavailable: (retryAt?: string) =>
     new ApiError(
       503,
       'PROVIDER_UNAVAILABLE',
       'Service unavailable',
       'A required service is unavailable. Try again later.',
+      retryAt ? { retryAt } : {},
     ),
   internal: () =>
     new ApiError(500, 'INTERNAL_ERROR', 'Internal error', 'Something went wrong. Try again later.'),
@@ -64,6 +66,7 @@ export function businessError(
 ): ApiError {
   const titles: Record<number, string> = {
     401: 'Unauthorized',
+    403: 'Forbidden',
     404: 'Not found',
     409: 'Conflict',
     410: 'Gone',

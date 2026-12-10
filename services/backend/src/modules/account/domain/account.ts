@@ -1,8 +1,10 @@
-import type { Address, PersonalData } from '@kyc/shared';
+import type { AccountStatus, Address, PersonalData } from '@kyc/shared';
 
-export type AccountStatus = 'AGUARDANDO_VALIDACAO' | 'EM_ANALISE' | 'APROVADA' | 'NEGADA';
+export type { AccountStatus };
+
 export type StatusOrigin = 'cadastro' | 'webhook' | 'consulta_periodica' | 'mock' | 'nova_tentativa';
-export type NextStep = 'START_KYC' | 'SIGN_IN';
+/** Próximo passo devolvido pela criação da conta (U2). O `nextStep` de `GET /v1/accounts/me` é outro tipo, em `@kyc/shared`. */
+export type AccountCreationNextStep = 'START_KYC' | 'SIGN_IN';
 
 export interface NewAccount {
   id: string;

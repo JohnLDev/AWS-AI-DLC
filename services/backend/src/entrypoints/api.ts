@@ -16,6 +16,7 @@ async function main(): Promise<void> {
     routes: [...healthRoutes(() => checkPostgres(pool)), ...composition.routes],
     authenticators: composition.authenticators,
     middlewares: composition.middlewares,
+    rawBodyRoutes: composition.rawBodyRoutes,
   });
 
   const server = app.listen(config.port, () => logger.info({ port: config.port }, 'api listening'));

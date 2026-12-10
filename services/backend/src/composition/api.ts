@@ -34,6 +34,11 @@ import { draftAuthenticator, jwtAuthenticator } from '../modules/auth/adapters/h
 import type { IdentityProvider } from '../modules/auth/domain/identity';
 import { createIdentityProvider } from './identity';
 import { AccountCreationService } from '../services/account-creation-service';
+import { composeKyc } from './kyc';
+import { accountRoutes } from '../modules/account/adapters/http/routes';
+import { KYC_RAW_BODY_ROUTES, kycRoutes } from '../modules/kyc/adapters/http/routes';
+import { notificationRoutes } from '../modules/notification/adapters/http/routes';
+import type { RawBodyRoute } from '../platform/http/app';
 
 export interface ApiComposition {
   routes: RouteDefinition[];
@@ -41,9 +46,10 @@ export interface ApiComposition {
   middlewares: ReturnType<typeof clientIpMiddleware>[];
   identity: IdentityProvider;
   registration: RegistrationService;
+  rawBodyRoutes: readonly RawBodyRoute[];
 }
 
-/** Monta os módulos da U2 para o processo da API. As fatias U3 e U4 acrescentam as suas rotas aqui. */
+/** Monta os módulos da U2 e da U3 para o processo da API. A fatia U4 acrescenta as suas rotas aqui. */
 export async function composeApi(input: {
   config: AppConfig;
   db: Kysely<Database>;
@@ -99,15 +105,21 @@ export async function composeApi(input: {
     limits: config.registration.limits,
   });
 
+  const u3 = composeKyc({ config, db, logger, clock, fetchImpl: input.fetchImpl });
   return {
-    routes: registrationRoutes({
-      registration,
-      consents,
-      accountCreation,
-      passwordPolicy,
-      limiter,
-      passwordCheckPerDraftHour: config.registration.limits.passwordCheckPerDraftHour,
-    }),
+    routes: [
+      ...registrationRoutes({
+        registration,
+        consents,
+        accountCreation,
+        passwordPolicy,
+        limiter,
+        passwordCheckPerDraftHour: config.registration.limits.passwordCheckPerDraftHour,
+      }),
+      ...kycRoutes(u3.kyc),
+      ...accountRoutes(u3.accounts),
+      ...notificationRoutes(u3.notifications),
+    ],
     authenticators: {
       draft: draftAuthenticator(registration),
       draftForAccount: draftAuthenticator(registration, { allowCompleted: true }),
@@ -116,5 +128,6 @@ export async function composeApi(input: {
     middlewares: [clientIpMiddleware(config.clientIpSource)],
     identity,
     registration,
+    rawBodyRoutes: KYC_RAW_BODY_ROUTES,
   };
 }

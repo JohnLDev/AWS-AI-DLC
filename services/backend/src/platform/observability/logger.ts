@@ -23,6 +23,26 @@ const SENSITIVE_KEYS = [
   'authorization',
   'cookie',
   'secret',
+  // U3: credenciais da Didit, assinatura do webhook e token de push (U3-NFR-SEG-05).
+  'apiKey',
+  'webhookSecret',
+  'session_token',
+  'signature',
+  'pushToken',
+  'expoPushToken',
+  'DIDIT_API_KEY',
+  'DIDIT_WEBHOOK_SECRET',
+  'EXPO_ACCESS_TOKEN',
+];
+
+/** Cabeçalhos com nome composto: precisam da notação com colchetes. */
+const SENSITIVE_HEADERS = [
+  'x-api-key',
+  'x-signature',
+  'x-signature-v2',
+  'x-signature-previous',
+  'x-signature-v2-previous',
+  'x-signature-simple',
 ];
 
 export const REDACT_PATHS = [
@@ -33,6 +53,7 @@ export const REDACT_PATHS = [
   'headers.authorization',
   'headers["x-registration-token"]',
   'req.headers["x-registration-token"]',
+  ...SENSITIVE_HEADERS.flatMap((name) => [`headers["${name}"]`, `req.headers["${name}"]`]),
   '*.*.password',
 ];
 

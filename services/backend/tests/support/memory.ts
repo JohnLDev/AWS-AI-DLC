@@ -124,6 +124,14 @@ export class MemoryAccounts implements AccountRepository, AccountCreationUnitOfW
   async findStatus(id: string): Promise<AccountStatus | null> {
     return this.accounts.get(id)?.status ?? null;
   }
+  async findState(id: string) {
+    const account = this.accounts.get(id);
+    return account ? { id, status: account.status, retryCount: 0 } : null;
+  }
+  async lastDeclinedAt(id: string): Promise<Date | null> {
+    const declined = this.history.filter((e) => e.accountId === id && e.toStatus === 'NEGADA');
+    return declined.length ? new Date(Math.max(...declined.map((e) => e.occurredAt.getTime()))) : null;
+  }
   /** Transação simulada: aplica tudo no fim; se algo falhar, nada é aplicado. */
   async run<T>(work: (tx: AccountCreationTx) => Promise<T>): Promise<T> {
     const staged: Array<() => void> = [];

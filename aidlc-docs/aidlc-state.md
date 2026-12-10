@@ -3,7 +3,7 @@
 ## Project Information
 - **Project Type**: Greenfield
 - **Start Date**: 2026-12-09T14:14:39Z
-- **Current Stage**: CONSTRUCTION - U3 KYC e notificação - Code Generation Part 1 (planning)
+- **Current Stage**: CONSTRUCTION - U3 KYC e notificação - Code Generation Part 2 (steps 1 to 5 of 31 done)
 
 ## Workspace State
 - **Existing Code**: No
