@@ -730,3 +730,21 @@ Plano aprovado"
 **AI Response**: U3 NFR Design approved. Marked it as Approved in aidlc-state.md and started Infrastructure Design for U3 (planning).
 **Context**: CONSTRUCTION - U3 KYC e notificação - NFR Design complete. Next: Infrastructure Design.
 ---
+## Construction - U3 KYC e notificação - Infrastructure Design Artifacts
+**Timestamp**: 2026-12-10T19:25:00Z
+**User Input**: (none, continuing after the NFR Design approval)
+**AI Response**: Read the Infrastructure Design rules, the U2 infrastructure design and shared-infrastructure.md. Checked AWS WAF documentation: the AWSManagedRulesCommonRuleSet rule SizeRestrictions_BODY blocks bodies over 8 KB and the WAF body inspection limit is 16 KB for CloudFront (up to 64 KB), which can affect Didit webhooks that carry the decision object. Created u3-kyc-infrastructure-design-plan.md (no new questions, as in U2, because AWS resources are deferred to U1b and the choices were made in earlier stages), u3-kyc/infrastructure-design/infrastructure-design.md and deployment-architecture.md, and updated shared-infrastructure.md with the U3 requirements (secrets, webhook route in CloudFront and WAF, kyc_app grants, IAM per task, egress, alarms, deferred secret scanning, Expo EAS, APNs and FCM). Added a deferred item to aidlc-state.md and presented the completion message.
+**Context**: CONSTRUCTION - U3 KYC e notificação - Infrastructure Design, Step 7 (completion message, awaiting approval).
+---
+## Construction - U3 KYC e notificação - Infrastructure Design Approval
+**Timestamp**: 2026-12-10T19:35:00Z
+**User Input**: "aprovado"
+**AI Response**: U3 Infrastructure Design approved. Marked it as Approved in aidlc-state.md and started Code Generation Part 1 (planning) for U3.
+**Context**: CONSTRUCTION - U3 KYC e notificação - Infrastructure Design complete. Next: Code Generation.
+---
+## Construction - U3 KYC e notificação - Code Generation Plan Approval Prompt
+**Timestamp**: 2026-12-10T19:55:00Z
+**User Input**: (none, plan presented after the Infrastructure Design approval)
+**AI Response**: Read the Code Generation rules, the U2 plan and the code extension points (AppConfig, Database types, the empty consumers map in the worker entry point, createHttpApp without raw body support, the U2 NextStep type with only START_KYC and SIGN_IN). Created aidlc-docs/construction/plans/u3-kyc-code-generation-plan.md with 31 steps in 8 parts (shared and config, pure domain, ports and adapters, use cases and API, backend tests, app, Appium, documentation and validation) and the story map. The plan states that the assistant does not open services/backend/.env, that npm run kyc:smoke runs only after explicit user authorization, that Android validation stays pending (JDK 17) and that the first Android CI run of U2 was not analyzed. Asked the user to approve the plan.
+**Context**: CONSTRUCTION - U3 KYC e notificação - Code Generation Part 1 (planning), awaiting approval.
+---
