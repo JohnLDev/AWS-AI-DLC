@@ -882,3 +882,9 @@ Plano aprovado"
 - e2e-test-instructions.md
 - build-and-test-summary.md
 ---
+## Build and Test Approval
+**Timestamp**: 2026-12-11T13:40:00Z
+**User Input**: "approved"
+**AI Response**: Build and Test approved. Operations is a placeholder in the workflow (no deployment or monitoring artifacts are defined yet), so no stage work follows. Open items carried forward: U1b (AWS infrastructure: Terraform, Cognito app client settings, CloudFront and WAF rules, RDS roles, pipeline deploy), npm run kyc:smoke (needs explicit authorization), Appium runs for U3 and U4, device build and push credentials, Android (JDK 17), the e2e-native workflow failure, the Cognito real checks (RT-20, RT-21), performance tests and the legal review of international data flows.
+**Context**: OPERATIONS - placeholder; workflow of the four units complete.
+---

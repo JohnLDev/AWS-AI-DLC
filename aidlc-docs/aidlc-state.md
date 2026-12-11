@@ -3,7 +3,7 @@
 ## Project Information
 - **Project Type**: Greenfield
 - **Start Date**: 2026-12-09T14:14:39Z
-- **Current Stage**: CONSTRUCTION - Build and Test complete, awaiting approval
+- **Current Stage**: OPERATIONS (placeholder) - Build and Test approved; U1b (AWS infrastructure) pending
 
 ## Workspace State
 - **Existing Code**: No
@@ -49,7 +49,7 @@
 - [ ] NFR Design - EXECUTE
 - [ ] Infrastructure Design - EXECUTE
 - [ ] Code Generation - EXECUTE
-- [ ] Build and Test - EXECUTE
+- [x] Build and Test - EXECUTE (approved 2026-12-11; performance, device, Cognito and Didit real checks pending)
 ### 🟡 OPERATIONS PHASE
 - [ ] Operations - PLACEHOLDER
 
