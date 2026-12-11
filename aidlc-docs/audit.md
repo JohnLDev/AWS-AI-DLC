@@ -906,3 +906,9 @@ Plano aprovado"
 **AI Response**: Installed openjdk@17 (17.0.21.1) with Homebrew, without changing the default JDK or ~/.zshrc. Ran e2e/native/scripts/build-android.sh (expo prebuild for Android, Gradle 9.4.1, compileSdk 37, NDK 27.1, build-tools 37, downloaded by Gradle) with JAVA_HOME on JDK 17, ANDROID_ABIS=arm64-v8a. BUILD SUCCESSFUL in 12m 48s. APK br.com.luby.kyc (release, arm64-v8a, minSdk 24, 63.5 MB) with the Didit SDK compiled, copied to e2e/native/build/android/app-release.apk (git-ignored). Not run: installation on an emulator or device, Appium for Android, real Didit camera flow.
 **Context**: CONSTRUCTION - U3 pending item (Android build) resolved; Android runtime validation pending.
 ---
+## Appium no emulador Android (arm64)
+**Timestamp**: 2026-12-11T21:00:00Z
+**User Input**: "faça o passo 1"
+**AI Response**: Booted the existing AVD Pixel_4_API_33 (arm64, headless) and ran the Appium suite (npm run e2e:android) against the local mock API with the release APK. First run: auth 6 passed, kyc and onboarding failed. Causes found and fixed in the e2e helpers (not in the app): (1) UiAutomator lists only on-screen elements, so fields below the fold did not exist in the tree; scrollTo now searches and swipes together, using the side margin so the swipe does not land on the inner terms and privacy text boxes; isEnabled uses scrollTo; (2) clearing app data revokes permissions, so resetApp grants CAMERA again (mobile: changePermissions), as the iOS config does; (3) after reopening the app the session loads before the screen draws, so exists() accepts a short wait and the KYC review and retry loops use 8 s. Result: auth 6, kyc 7, onboarding 11 passed (24 tests) on Android. Not run: real Didit SDK with camera, Android device. The e2e-native workflow on GitHub (Android job) was failing on every push; it likely had the same cause, but this was not re-run in CI.
+**Context**: Build and Test follow-up; Android Appium validated locally.
+---

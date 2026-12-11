@@ -42,7 +42,7 @@ describe('resultado pelo CPF do mock (KYC-01 a KYC-05)', () => {
     await browser.waitUntil(
       async () => {
         await reopenApp();
-        return exists('home-screen');
+        return exists('home-screen', 8_000);
       },
       { timeout: RESULT_TIMEOUT, interval: 8_000, timeoutMsg: 'a análise não terminou aprovada' },
     );
@@ -55,7 +55,7 @@ describe('resultado pelo CPF do mock (KYC-01 a KYC-05)', () => {
     await browser.waitUntil(
       async () => {
         await reopenApp();
-        return exists('kyc-declined-screen');
+        return exists('kyc-declined-screen', 8_000);
       },
       { timeout: RESULT_TIMEOUT, interval: 8_000, timeoutMsg: 'a análise não terminou negada' },
     );
@@ -73,7 +73,7 @@ describe('nova tentativa depois da negação (KYC-08)', () => {
     await browser.waitUntil(
       async () => {
         await reopenApp();
-        return exists('kyc-declined-retry-button');
+        return exists('kyc-declined-retry-button', 8_000);
       },
       { timeout: 60_000, interval: 8_000, timeoutMsg: 'a nova tentativa não foi liberada' },
     );

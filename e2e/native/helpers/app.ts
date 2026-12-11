@@ -20,8 +20,16 @@ export async function waitForScreen(screen: string, timeout = DEFAULT_TIMEOUT) {
   await find(`${screen}-screen`, timeout);
 }
 
-export async function exists(testID: string): Promise<boolean> {
-  return $(selector(testID)).isExisting();
+/** Com `waitMs`, espera esse tempo pelo elemento (útil logo depois de reabrir o app, que carrega a sessão antes de desenhar a tela). */
+export async function exists(testID: string, waitMs = 0): Promise<boolean> {
+  const element = $(selector(testID));
+  if (waitMs > 0) {
+    return element
+      .waitForExist({ timeout: waitMs })
+      .then(() => true)
+      .catch(() => false);
+  }
+  return element.isExisting();
 }
 
 /** Esconde o teclado tocando fora dos campos (a tela usa `keyboardShouldPersistTaps="handled"`). */
@@ -51,23 +59,35 @@ export async function hideKeyboard() {
     });
 }
 
-/** Rola a tela até o elemento ficar visível. */
+/**
+ * Rola a tela até o elemento ficar visível. No Android, o UiAutomator só lista os elementos que aparecem na tela,
+ * então um campo abaixo da dobra ainda não existe na árvore: a busca e a rolagem andam juntas.
+ */
 export async function scrollTo(testID: string, maxSwipes = 8) {
-  const element = await find(testID);
-  for (let i = 0; i < maxSwipes && !(await element.isDisplayed()); i += 1) {
+  const element = $(selector(testID));
+  // Dá um tempo curto para a tela terminar de montar antes de começar a rolar.
+  await element.waitForExist({ timeout: 3_000 }).catch(() => undefined);
+  for (let i = 0; i < maxSwipes; i += 1) {
+    if ((await element.isExisting()) && (await element.isDisplayed())) return element;
     await hideKeyboard();
     const { width, height } = await driver.getWindowSize();
+    // No Android, a rolagem no meio da tela cai nas caixas de texto internas (termos e política). A margem lateral
+    // da tela pertence só à rolagem externa.
+    const x = driver.isAndroid ? Math.round(width * 0.05) : Math.round(width / 2);
     await driver
       .action('pointer', { parameters: { pointerType: 'touch' } })
-      .move({ x: Math.round(width / 2), y: Math.round(height * 0.7) })
+      .move({ x, y: Math.round(height * 0.7) })
       .down()
-      .move({ x: Math.round(width / 2), y: Math.round(height * 0.3), duration: 300 })
+      .move({ x, y: Math.round(height * 0.3), duration: 300 })
       .up()
       .perform();
   }
+  await element.waitForExist({
+    timeout: DEFAULT_TIMEOUT,
+    timeoutMsg: `elemento ${testID} não apareceu em ${DEFAULT_TIMEOUT} ms`,
+  });
   return element;
 }
-
 export async function tap(testID: string) {
   await hideKeyboard();
   const element = await scrollTo(testID);
@@ -93,7 +113,7 @@ export async function textOf(testID: string): Promise<string> {
 }
 
 export async function isEnabled(testID: string): Promise<boolean> {
-  return (await find(testID)).isEnabled();
+  return (await scrollTo(testID)).isEnabled();
 }
 
 /** Fecha e abre o app de novo, sem apagar os dados (Keychain ou Keystore continuam). */
@@ -110,6 +130,12 @@ export async function resetApp() {
   await driver.terminateApp(APP_ID);
   if (driver.isAndroid) {
     await driver.execute('mobile: clearApp', { appId: APP_ID });
+    // Limpar os dados revoga as permissões. A câmera é concedida de novo, como no iOS (wdio.ios.conf.ts).
+    await driver.execute('mobile: changePermissions', {
+      action: 'grant',
+      appPackage: APP_ID,
+      permissions: ['android.permission.CAMERA'],
+    });
   } else {
     await driver.execute('mobile: clearKeychains');
   }
