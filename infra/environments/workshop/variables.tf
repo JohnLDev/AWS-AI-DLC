@@ -112,6 +112,76 @@ variable "enable_interface_endpoints" {
   default     = true
 }
 
+variable "nat_mode" {
+  description = "per_az: NAT por zona e tasks privadas. none: sem NAT, tasks em sub-redes públicas com IP público (só teste)."
+  type        = string
+  default     = "per_az"
+  validation {
+    condition     = contains(["per_az", "none"], var.nat_mode)
+    error_message = "nat_mode deve ser per_az ou none."
+  }
+}
+
+variable "enable_waf" {
+  description = "false remove o WAF do CloudFront (só teste)."
+  type        = bool
+  default     = true
+}
+
+variable "container_insights" {
+  description = "Métricas por task (cobradas). false remove também os alarmes de tasks abaixo do mínimo."
+  type        = bool
+  default     = true
+}
+
+variable "log_retention_days" {
+  description = "Retenção dos logs no CloudWatch e do bucket de logs da borda."
+  type        = number
+  default     = 90
+}
+
+variable "api_cpu" {
+  type    = number
+  default = 512
+}
+
+variable "api_memory" {
+  type    = number
+  default = 1024
+}
+
+variable "worker_cpu" {
+  type    = number
+  default = 256
+}
+
+variable "worker_memory" {
+  type    = number
+  default = 512
+}
+
+variable "db_backup_retention_days" {
+  type    = number
+  default = 7
+}
+
+variable "db_performance_insights" {
+  description = "Não existe em db.t4g.micro nem db.t4g.small."
+  type        = bool
+  default     = true
+}
+
+variable "db_enhanced_monitoring" {
+  type    = bool
+  default = true
+}
+
+variable "db_skip_final_snapshot" {
+  description = "true apaga o banco sem snapshot final (só teste)."
+  type        = bool
+  default     = false
+}
+
 variable "deletion_protection" {
   description = "Protege RDS, ALB e Cognito contra remoção. Desligue só para destruir o ambiente."
   type        = bool

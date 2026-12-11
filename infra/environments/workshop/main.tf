@@ -28,6 +28,8 @@ module "network" {
 
   name                       = local.name
   enable_interface_endpoints = var.enable_interface_endpoints
+  nat_mode                   = var.nat_mode
+  flow_log_retention_days    = var.log_retention_days
 }
 
 module "data" {
@@ -42,6 +44,10 @@ module "data" {
   multi_az                    = var.db_multi_az
   deletion_protection         = var.deletion_protection
   secret_recovery_window_days = var.secret_recovery_window_days
+  backup_retention_days       = var.db_backup_retention_days
+  performance_insights        = var.db_performance_insights
+  enhanced_monitoring         = var.db_enhanced_monitoring
+  skip_final_snapshot         = var.db_skip_final_snapshot
 }
 
 module "identity" {
@@ -59,6 +65,8 @@ module "edge" {
   public_subnet_ids     = module.network.public_subnet_ids
   alb_security_group_id = module.network.alb_security_group_id
   deletion_protection   = var.deletion_protection
+  enable_waf            = var.enable_waf
+  log_retention_days    = var.log_retention_days
 }
 
 module "compute" {
@@ -67,7 +75,10 @@ module "compute" {
   name                  = local.name
   environment           = var.environment
   region                = var.aws_region
-  private_subnet_ids    = module.network.private_subnet_ids
+  task_subnet_ids       = module.network.task_subnet_ids
+  assign_public_ip      = module.network.task_assign_public_ip
+  container_insights    = var.container_insights
+  log_retention_days    = var.log_retention_days
   app_security_group_id = module.network.app_security_group_id
   kms_key_arn           = module.data.kms_key_arn
 
@@ -76,6 +87,10 @@ module "compute" {
   api_min_tasks   = var.api_min_tasks
   api_max_tasks   = var.api_max_tasks
   worker_tasks    = var.worker_tasks
+  api_cpu         = var.api_cpu
+  api_memory      = var.api_memory
+  worker_cpu      = var.worker_cpu
+  worker_memory   = var.worker_memory
 
   target_group_blue_arn        = module.edge.target_group_blue_arn
   target_group_green_arn       = module.edge.target_group_green_arn
@@ -111,6 +126,7 @@ module "observability" {
   alb_arn_suffix            = module.edge.alb_arn_suffix
   db_instance_id            = module.data.db_instance_id
   web_acl_name              = module.edge.web_acl_name
+  container_insights        = var.container_insights
   kyc_poll_interval_seconds = var.kyc_poll_interval_seconds
 }
 

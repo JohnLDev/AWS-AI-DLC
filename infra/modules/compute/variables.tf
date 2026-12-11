@@ -12,8 +12,21 @@ variable "region" {
   type = string
 }
 
-variable "private_subnet_ids" {
-  type = list(string)
+variable "task_subnet_ids" {
+  description = "Sub-redes das tasks (privadas com NAT, ou públicas sem NAT)."
+  type        = list(string)
+}
+
+variable "assign_public_ip" {
+  description = "true quando as tasks rodam em sub-rede pública (sem NAT)."
+  type        = bool
+  default     = false
+}
+
+variable "container_insights" {
+  description = "Métricas por task no CloudWatch (cobradas). Os alarmes de tasks abaixo do mínimo dependem delas."
+  type        = bool
+  default     = true
 }
 
 variable "app_security_group_id" {

@@ -57,6 +57,24 @@ variable "backup_retention_days" {
   default = 7
 }
 
+variable "performance_insights" {
+  description = "Performance Insights. Não existe em db.t4g.micro nem db.t4g.small."
+  type        = bool
+  default     = true
+}
+
+variable "enhanced_monitoring" {
+  description = "Monitoramento avançado do RDS (métricas do sistema operacional a cada 60 s, cobrado como logs)."
+  type        = bool
+  default     = true
+}
+
+variable "skip_final_snapshot" {
+  description = "true apaga o banco sem snapshot final (só para teste)."
+  type        = bool
+  default     = false
+}
+
 variable "deletion_protection" {
   type    = bool
   default = true
@@ -179,14 +197,14 @@ resource "aws_db_instance" "this" {
   auto_minor_version_upgrade   = true
   copy_tags_to_snapshot        = true
   deletion_protection          = var.deletion_protection
-  skip_final_snapshot          = false
-  final_snapshot_identifier    = "${var.name}-final"
+  skip_final_snapshot          = var.skip_final_snapshot
+  final_snapshot_identifier    = var.skip_final_snapshot ? null : "${var.name}-final"
   delete_automated_backups     = false
-  performance_insights_enabled = true
+  performance_insights_enabled = var.performance_insights
 
-  performance_insights_kms_key_id = aws_kms_key.data.arn
-  monitoring_interval             = 60
-  monitoring_role_arn             = aws_iam_role.rds_monitoring.arn
+  performance_insights_kms_key_id = var.performance_insights ? aws_kms_key.data.arn : null
+  monitoring_interval             = var.enhanced_monitoring ? 60 : 0
+  monitoring_role_arn             = var.enhanced_monitoring ? aws_iam_role.rds_monitoring.arn : null
   enabled_cloudwatch_logs_exports = ["postgresql", "upgrade"]
 
   lifecycle {

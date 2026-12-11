@@ -239,6 +239,23 @@ Estimativa mensal em `us-east-1`, ligado 24 h (confira na calculadora da AWS, os
 
 Total próximo de 350 a 400 USD por mês. O orçamento padrão é 400 USD (`monthly_budget_usd`) com alertas em 50%, 80% e 100%. Para reduzir, use `enable_interface_endpoints = false` (economiza cerca de 85, e o tráfego da AWS passa pelo NAT) e `db_multi_az = false` (só para testes, e muda o RTO).
 
+### Perfil de custo mínimo (teste)
+
+O bloco comentado no fim de `terraform.tfvars.example` reduz o custo para cerca de 80 a 100 USD por mês:
+
+| Variável                                                                                                                                       | Efeito                                                                                                           | Perda                                    |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| `nat_mode = "none"`                                                                                                                            | Sem NAT gateways. As tasks rodam nas sub-redes públicas, com IP público e security group sem entrada além do ALB | Tasks com IP público                     |
+| `enable_interface_endpoints = false`                                                                                                           | Sem os 6 endpoints de interface                                                                                  | Tráfego da AWS pela internet             |
+| `enable_waf = false`                                                                                                                           | Sem WAF no CloudFront                                                                                            | Sem rate limit nem regras gerenciadas    |
+| `container_insights = false`                                                                                                                   | Sem métricas por task                                                                                            | Sem os alarmes de tasks abaixo do mínimo |
+| `db_instance_class = "db.t4g.micro"`, `db_multi_az = false`, `db_backup_retention_days = 1`, sem Performance Insights e monitoramento avançado | Banco pequeno em uma zona                                                                                        | Sem alta disponibilidade e RTO maior     |
+| `api_min_tasks = 1`, `worker_tasks = 1`, `api_cpu = 256`                                                                                       | Fargate mínimo                                                                                                   | Sem redundância                          |
+| `log_retention_days = 7`                                                                                                                       | Menos retenção                                                                                                   | Menos histórico                          |
+| `deletion_protection = false`, `db_skip_final_snapshot = true`, `secret_recovery_window_days = 0`                                              | Destruir sem etapas extras                                                                                       | Sem proteção contra remoção acidental    |
+
+Para pausar sem destruir: `deploy_services = false` zera as tasks e `aws rds stop-db-instance --db-instance-identifier kyc-workshop` para o banco (a AWS o religa após 7 dias). Ficam o ALB e o armazenamento, cerca de 1 USD por dia.
+
 Se não for usar o ambiente, destrua-o (seção 7). NAT e RDS cobram mesmo sem tráfego.
 
 ## 6. Decisões e desvios em relação ao design

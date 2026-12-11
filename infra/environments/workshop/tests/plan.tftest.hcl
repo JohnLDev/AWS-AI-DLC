@@ -77,3 +77,33 @@ run "kyc_real_exige_workflow" {
 
   expect_failures = [var.kyc_adapter]
 }
+
+run "plan_custo_minimo" {
+  command = plan
+
+  variables {
+    nat_mode                    = "none"
+    enable_interface_endpoints  = false
+    enable_waf                  = false
+    container_insights          = false
+    log_retention_days          = 7
+    db_instance_class           = "db.t4g.micro"
+    db_multi_az                 = false
+    db_backup_retention_days    = 1
+    db_performance_insights     = false
+    db_enhanced_monitoring      = false
+    db_skip_final_snapshot      = true
+    api_min_tasks               = 1
+    api_max_tasks               = 2
+    worker_tasks                = 1
+    api_cpu                     = 256
+    api_memory                  = 1024
+    deletion_protection         = false
+    secret_recovery_window_days = 0
+  }
+
+  assert {
+    condition     = output.task_assign_public_ip == true
+    error_message = "Sem NAT, as tasks precisam de IP público."
+  }
+}

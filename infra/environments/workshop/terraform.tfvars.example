@@ -9,3 +9,24 @@ alert_emails   = ["voce@example.com"]
 # Para usar a Didit de verdade (depois de carregar os segredos, veja infra/README.md):
 # kyc_adapter       = "real"
 # didit_workflow_id = "<id do workflow>"
+
+# Perfil de custo mínimo para teste (cerca de 80 a 100 USD por mês). Veja infra/README.md, seção 5.
+# monthly_budget_usd         = 100
+# nat_mode                   = "none"
+# enable_interface_endpoints = false
+# enable_waf                 = false
+# container_insights         = false
+# log_retention_days         = 7
+# db_instance_class          = "db.t4g.micro"
+# db_multi_az                = false
+# db_backup_retention_days   = 1
+# db_performance_insights    = false
+# db_enhanced_monitoring     = false
+# db_skip_final_snapshot     = true
+# api_min_tasks              = 1
+# api_max_tasks              = 2
+# worker_tasks               = 1
+# api_cpu                    = 256
+# api_memory                 = 1024
+# deletion_protection        = false
+# secret_recovery_window_days = 0

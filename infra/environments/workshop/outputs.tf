@@ -21,9 +21,14 @@ output "ops_task_families" {
   value       = module.compute.ops_task
 }
 
-output "private_subnet_ids" {
+output "task_subnet_ids" {
   description = "Sub-redes para aws ecs run-task."
-  value       = module.network.private_subnet_ids
+  value       = module.network.task_subnet_ids
+}
+
+output "task_assign_public_ip" {
+  description = "Se as tasks precisam de IP público (sem NAT)."
+  value       = module.network.task_assign_public_ip
 }
 
 output "app_security_group_id" {

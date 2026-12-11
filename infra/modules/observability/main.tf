@@ -59,7 +59,15 @@ variable "db_max_connections_alarm" {
 }
 
 variable "web_acl_name" {
-  type = string
+  description = "Vazio quando o WAF está desligado (sem alarme nem gráfico do WAF)."
+  type        = string
+  default     = ""
+}
+
+variable "container_insights" {
+  description = "false remove os alarmes e o gráfico que dependem do Container Insights."
+  type        = bool
+  default     = true
 }
 
 variable "kyc_poll_interval_seconds" {
@@ -273,10 +281,10 @@ resource "aws_cloudwatch_metric_alarm" "alb_5xx" {
 }
 
 resource "aws_cloudwatch_metric_alarm" "tasks_below_min" {
-  for_each = {
+  for_each = var.container_insights ? {
     api    = { service = var.api_service_name, minimum = var.api_min_tasks }
     worker = { service = var.worker_service_name, minimum = var.worker_tasks }
-  }
+  } : {}
   alarm_name          = "${var.name}-${each.key}-tasks-below-minimum"
   alarm_description   = "Menos tasks em execucao do que o minimo (${each.key})."
   namespace           = "ECS/ContainerInsights"
@@ -362,6 +370,7 @@ resource "aws_cloudwatch_metric_alarm" "rds" {
 
 # Métricas do WAF no escopo CloudFront ficam em us-east-1, com a dimensão Region = Global.
 resource "aws_cloudwatch_metric_alarm" "waf_blocked" {
+  count               = var.web_acl_name != "" ? 1 : 0
   alarm_name          = "${var.name}-waf-blocked-spike"
   alarm_description   = "Pico de requisicoes bloqueadas pelo WAF."
   namespace           = "AWS/WAFV2"
@@ -407,8 +416,8 @@ locals {
     {
       type = "metric", x = 16, y = 1, width = 8, height = 6
       properties = {
-        title   = "WAF: bloqueios", region = var.region, stat = "Sum", period = 300
-        metrics = [["AWS/WAFV2", "BlockedRequests", "WebACL", var.web_acl_name, "Rule", "ALL", "Region", "Global"]]
+        title   = var.web_acl_name != "" ? "WAF: bloqueios" : "ALB: conexoes ativas", region = var.region, stat = "Sum", period = 300
+        metrics = var.web_acl_name != "" ? tolist([["AWS/WAFV2", "BlockedRequests", "WebACL", var.web_acl_name, "Rule", "ALL", "Region", "Global"]]) : tolist([["AWS/ApplicationELB", "ActiveConnectionCount", "LoadBalancer", var.alb_arn_suffix]])
       }
     },
     {
@@ -418,11 +427,14 @@ locals {
     {
       type = "metric", x = 0, y = 8, width = 8, height = 6
       properties = {
-        title = "Tasks em execucao", region = var.region, stat = "Minimum", period = 60
-        metrics = [
+        title = var.container_insights ? "Tasks em execucao" : "Memoria das tasks", region = var.region, stat = var.container_insights ? "Minimum" : "Average", period = 60
+        metrics = var.container_insights ? tolist([
           ["ECS/ContainerInsights", "RunningTaskCount", "ClusterName", var.cluster_name, "ServiceName", var.api_service_name],
           ["ECS/ContainerInsights", "RunningTaskCount", "ClusterName", var.cluster_name, "ServiceName", var.worker_service_name],
-        ]
+          ]) : tolist([
+          ["AWS/ECS", "MemoryUtilization", "ClusterName", var.cluster_name, "ServiceName", var.api_service_name],
+          ["AWS/ECS", "MemoryUtilization", "ClusterName", var.cluster_name, "ServiceName", var.worker_service_name],
+        ])
       }
     },
     {

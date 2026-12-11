@@ -12,8 +12,10 @@ fi
 
 cd "$(dirname "$0")/../environments/workshop"
 cluster="$(terraform output -raw ecs_cluster)"
-subnets="$(terraform output -json private_subnet_ids | jq -r 'join(",")')"
+subnets="$(terraform output -json task_subnet_ids | jq -r 'join(",")')"
 security_group="$(terraform output -raw app_security_group_id)"
+public_ip="DISABLED"
+if [[ "$(terraform output -raw task_assign_public_ip)" == "true" ]]; then public_ip="ENABLED"; fi
 family="$(terraform output -json ops_task_families | jq -r --arg t "$task" 'if $t == "migrate" then .migrate_family else .db_bootstrap_family end')"
 
 echo "Iniciando ${family} no cluster ${cluster}..."
@@ -21,7 +23,7 @@ task_arn="$(aws ecs run-task \
   --cluster "$cluster" \
   --launch-type FARGATE \
   --task-definition "$family" \
-  --network-configuration "awsvpcConfiguration={subnets=[${subnets}],securityGroups=[${security_group}],assignPublicIp=DISABLED}" \
+  --network-configuration "awsvpcConfiguration={subnets=[${subnets}],securityGroups=[${security_group}],assignPublicIp=${public_ip}}" \
   --query 'tasks[0].taskArn' --output text)"
 echo "Tarefa: ${task_arn}"
 

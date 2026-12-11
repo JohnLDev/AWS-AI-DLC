@@ -69,6 +69,10 @@ Todas as linhas de `aidlc-docs/construction/shared-infrastructure.md` têm corre
 | Rotação automática de senhas não implementada | Fora do escopo do workshop | Procedimento manual no README |
 | Papel `kyc_app` com `UPDATE` de `accounts` limitado | Implementado em `scripts/db-bootstrap.ts`, na segunda execução | Idempotente |
 
+## Perfil de custo mínimo (teste)
+
+Pedido do usuário em 2026-12-11: reduzir o ambiente ao máximo. O padrão do repositório continua o design completo. O perfil de teste é ligado por variáveis (`infra/environments/workshop/terraform.tfvars`, ignorado pelo git): sem NAT e sem endpoints (tasks em sub-redes públicas com IP público), sem WAF, sem Container Insights, RDS `db.t4g.micro` em uma zona, uma task da API e uma do worker, logs de 7 dias. Estimativa de 80 a 100 USD por mês. Plano real contra a conta: 199 recursos a criar. Desvios adicionais aceitos para o teste: sem alta disponibilidade, sem WAF, tasks com IP público e sem alarmes de tasks abaixo do mínimo.
+
 ## Pontos que só a conta AWS confirma
 
 - Aceitação do `apply` (limites de serviço, nomes únicos, permissões).

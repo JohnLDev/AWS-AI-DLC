@@ -25,6 +25,12 @@ variable "alb_security_group_id" {
   type = string
 }
 
+variable "enable_waf" {
+  description = "false remove o WAF (economia em ambiente de teste; a API fica sem rate limit nem regras gerenciadas)."
+  type        = bool
+  default     = true
+}
+
 variable "app_port" {
   type    = number
   default = 3000
@@ -297,6 +303,7 @@ resource "aws_lb_listener_rule" "production" {
 # --- WAF (escopo CloudFront, deve estar em us-east-1) --------------------------
 
 resource "aws_wafv2_web_acl" "this" {
+  count = var.enable_waf ? 1 : 0
   name  = var.name
   scope = "CLOUDFRONT"
 
@@ -515,15 +522,17 @@ resource "aws_wafv2_web_acl" "this" {
 }
 
 resource "aws_cloudwatch_log_group" "waf" {
+  count = var.enable_waf ? 1 : 0
   # O nome precisa começar com aws-waf-logs-.
   name              = "aws-waf-logs-${var.name}"
   retention_in_days = var.log_retention_days
 }
 
 data "aws_iam_policy_document" "waf_logs" {
+  count = var.enable_waf ? 1 : 0
   statement {
     actions   = ["logs:CreateLogStream", "logs:PutLogEvents"]
-    resources = ["${aws_cloudwatch_log_group.waf.arn}:*"]
+    resources = ["${aws_cloudwatch_log_group.waf[0].arn}:*"]
     principals {
       type        = "Service"
       identifiers = ["delivery.logs.amazonaws.com"]
@@ -537,13 +546,15 @@ data "aws_iam_policy_document" "waf_logs" {
 }
 
 resource "aws_cloudwatch_log_resource_policy" "waf" {
+  count           = var.enable_waf ? 1 : 0
   policy_name     = "${var.name}-waf-logs"
-  policy_document = data.aws_iam_policy_document.waf_logs.json
+  policy_document = data.aws_iam_policy_document.waf_logs[0].json
 }
 
 resource "aws_wafv2_web_acl_logging_configuration" "this" {
-  resource_arn            = aws_wafv2_web_acl.this.arn
-  log_destination_configs = [aws_cloudwatch_log_group.waf.arn]
+  count                   = var.enable_waf ? 1 : 0
+  resource_arn            = aws_wafv2_web_acl.this[0].arn
+  log_destination_configs = [aws_cloudwatch_log_group.waf[0].arn]
 
   redacted_fields {
     single_header {
@@ -595,7 +606,7 @@ resource "aws_cloudfront_distribution" "this" {
   is_ipv6_enabled = true
   http_version    = "http2and3"
   price_class     = "PriceClass_100"
-  web_acl_id      = aws_wafv2_web_acl.this.arn
+  web_acl_id      = var.enable_waf ? aws_wafv2_web_acl.this[0].arn : null
 
   origin {
     origin_id   = "alb"
@@ -678,9 +689,10 @@ output "cloudfront_distribution_id" {
 }
 
 output "web_acl_name" {
-  value = aws_wafv2_web_acl.this.name
+  description = "Vazio quando o WAF está desligado."
+  value       = var.enable_waf ? aws_wafv2_web_acl.this[0].name : ""
 }
 
 output "waf_log_group_name" {
-  value = aws_cloudwatch_log_group.waf.name
+  value = var.enable_waf ? aws_cloudwatch_log_group.waf[0].name : ""
 }

@@ -28,6 +28,16 @@ variable "enable_interface_endpoints" {
   default     = true
 }
 
+variable "nat_mode" {
+  description = "per_az: um NAT gateway por zona e tasks em sub-redes privadas. none: sem NAT; as tasks rodam nas sub-redes públicas com IP público (security group sem entrada além do ALB). Use none só em teste."
+  type        = string
+  default     = "per_az"
+  validation {
+    condition     = contains(["per_az", "none"], var.nat_mode)
+    error_message = "nat_mode deve ser per_az ou none."
+  }
+}
+
 variable "flow_log_retention_days" {
   type    = number
   default = 90
@@ -104,13 +114,13 @@ resource "aws_subnet" "data" {
 
 # Um NAT gateway por zona (decisão Q5): a queda de uma zona não derruba a saída da outra.
 resource "aws_eip" "nat" {
-  count  = var.az_count
+  count  = var.nat_mode == "per_az" ? var.az_count : 0
   domain = "vpc"
   tags   = { Name = "${var.name}-nat-${local.azs[count.index]}" }
 }
 
 resource "aws_nat_gateway" "this" {
-  count         = var.az_count
+  count         = var.nat_mode == "per_az" ? var.az_count : 0
   allocation_id = aws_eip.nat[count.index].id
   subnet_id     = aws_subnet.public[count.index].id
   tags          = { Name = "${var.name}-${local.azs[count.index]}" }
@@ -141,7 +151,7 @@ resource "aws_route_table" "private" {
 }
 
 resource "aws_route" "private_nat" {
-  count                  = var.az_count
+  count                  = var.nat_mode == "per_az" ? var.az_count : 0
   route_table_id         = aws_route_table.private[count.index].id
   destination_cidr_block = "0.0.0.0/0"
   nat_gateway_id         = aws_nat_gateway.this[count.index].id
@@ -350,6 +360,16 @@ output "public_subnet_ids" {
 
 output "private_subnet_ids" {
   value = aws_subnet.private[*].id
+}
+
+output "task_subnet_ids" {
+  description = "Sub-redes das tasks: privadas com NAT, ou públicas quando nat_mode = none."
+  value       = var.nat_mode == "per_az" ? aws_subnet.private[*].id : aws_subnet.public[*].id
+}
+
+output "task_assign_public_ip" {
+  description = "As tasks precisam de IP público quando não há NAT."
+  value       = var.nat_mode == "none"
 }
 
 output "data_subnet_ids" {
