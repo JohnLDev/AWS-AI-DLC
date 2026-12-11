@@ -23,3 +23,5 @@ trivy-*.json
 
 # Repositório git próprio de terceiros (skill Working Backwards); não versionar aqui
 .kiro/working-backwards-skill/
+backend.hcl
+*.tfplan

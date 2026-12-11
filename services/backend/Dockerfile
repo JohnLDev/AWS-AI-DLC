@@ -29,6 +29,8 @@ COPY --from=build --chown=nonroot:nonroot /app/packages/shared/package.json ./pa
 COPY --from=build --chown=nonroot:nonroot /app/packages/shared/dist ./packages/shared/dist
 COPY --from=build --chown=nonroot:nonroot /app/services/backend/package.json ./services/backend/package.json
 COPY --from=build --chown=nonroot:nonroot /app/services/backend/dist ./services/backend/dist
+# Certificados públicos do RDS (https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem), para DATABASE_SSL_CA_PATH.
+COPY --chown=nonroot:nonroot services/backend/certs ./services/backend/certs
 USER nonroot
 EXPOSE 3000
 # API por padrão. O worker usa o comando: ["services/backend/dist/src/entrypoints/worker.js"]

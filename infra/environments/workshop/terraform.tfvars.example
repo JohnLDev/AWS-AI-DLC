@@ -1,0 +1,11 @@
+# Copie para terraform.tfvars (ignorado pelo git) e preencha. Nenhum valor aqui é segredo.
+aws_account_id = "123456789012"
+alert_emails   = ["voce@example.com"]
+
+# Depois que a primeira imagem estiver no ECR:
+# image_tag       = "<sha do commit>"
+# deploy_services = true
+
+# Para usar a Didit de verdade (depois de carregar os segredos, veja infra/README.md):
+# kyc_adapter       = "real"
+# didit_workflow_id = "<id do workflow>"

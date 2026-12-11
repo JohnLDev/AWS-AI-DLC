@@ -34,3 +34,23 @@ Este documento lista os recursos que a U1b (Infraestrutura AWS, adiada) precisa 
 | Parâmetros SSM da U4 (`LOGIN_FAILURE_MIN_MS`, `RATE_LIMIT_LOGIN_*`, `RATE_LIMIT_REFRESH_*`) | U4 | Idem, "Parâmetros" |
 | Filtro de métrica do 5xx do login e 6 alarmes novos, mais a seção "Acesso" no dashboard | U4 | 7 alarmes da U4 (1 já existe da U2) |
 | Teste no Build and Test: `GetTokensFromRefreshToken` com o fluxo `REFRESH_TOKEN_AUTH` desligado e medição de tempo de login com e sem conta | U4 | Idem, "Cognito" |
+
+## Situação na U1b (Terraform gerado em `infra/`)
+| Recurso | Situação | Onde |
+|---|---|---|
+| VPC, NAT e endpoints | Gerado | `infra/modules/network` |
+| CloudFront, WAF e ALB só com CloudFront | Gerado | `infra/modules/edge` |
+| Origin request policy (`CloudFront-Viewer-Address`, assinaturas) | Gerado (`allViewerAndWhitelistCloudFront`) | `infra/modules/edge` |
+| ECS Fargate com blue/green | Gerado (API em blue/green nativo, worker em rolling com circuit breaker) | `infra/modules/compute` |
+| RDS PostgreSQL Multi-AZ | Gerado | `infra/modules/data` |
+| Roles `kyc_migrator` e `kyc_app`, `UPDATE` de `accounts` restrito | Gerado como tarefa pontual (`services/backend/scripts/db-bootstrap.ts`) | `infra/modules/compute`, `infra/scripts/run-ops-task.sh` |
+| Cognito e app client (U2 e U4) | Gerado | `infra/modules/identity` |
+| Segredos (peppers, banco, Didit, Expo) | Gerado. Didit e Expo recebem o valor por fora do Terraform | `infra/modules/data` |
+| Parâmetros SSM (U2, U3 e U4) | Gerado | `infra/environments/workshop/main.tf` |
+| IAM por role (API, worker, tarefas pontuais) | Gerado | `infra/modules/compute` |
+| Saída HTTPS | Gerado (security group da aplicação) | `infra/modules/network` |
+| Logs, SNS, dashboard e alarmes (U1, U2, U3, U4) | Gerado (18 alarmes de log, 6 de rotinas, alarmes de plataforma) | `infra/modules/observability` |
+| GitHub Actions com OIDC | Role de envio ao ECR gerada. O deploy automático (CI-02) continua manual: `terraform apply -var image_tag=...` | `infra/modules/cicd` |
+| Budgets (50%, 80% e 100%) | Gerado | `infra/environments/workshop/main.tf` |
+| Certificados do RDS na imagem (`DATABASE_SSL_CA_PATH`) | Gerado | `services/backend/Dockerfile`, `services/backend/certs/` |
+| Gitleaks, Expo (EAS, APNs, FCM) e cadastro do webhook na Didit | Fora do Terraform | `infra/README.md`, seção 3.6 |

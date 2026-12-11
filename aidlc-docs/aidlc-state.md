@@ -3,7 +3,7 @@
 ## Project Information
 - **Project Type**: Greenfield
 - **Start Date**: 2026-12-09T14:14:39Z
-- **Current Stage**: OPERATIONS (placeholder) - Build and Test approved; U1b (AWS infrastructure) pending
+- **Current Stage**: OPERATIONS (placeholder) - Build and Test approved; U1b (AWS infrastructure) Terraform generated, apply pending credentials
 
 ## Workspace State
 - **Existing Code**: No
@@ -50,6 +50,7 @@
 - [ ] Infrastructure Design - EXECUTE
 - [ ] Code Generation - EXECUTE
 - [x] Build and Test - EXECUTE (approved 2026-12-11; performance, device, Cognito and Didit real checks pending)
+- [x] U1b Infraestrutura AWS - Terraform generated and validated offline (2026-12-11); `apply` needs the user's AWS credentials (`infra/README.md`)
 ### 🟡 OPERATIONS PHASE
 - [ ] Operations - PLACEHOLDER
 
@@ -61,7 +62,7 @@
 | Unit | Functional Design | NFR Requirements | NFR Design | Infrastructure Design | Code Generation |
 |---|---|---|---|---|---|
 | U1 Plataforma (local) | Approved | Approved | Approved | Partial (AWS deferred to U1b) | Approved |
-| U1b Infraestrutura AWS | n/a | n/a | n/a | Pending (7 questions) | Pending |
+| U1b Infraestrutura AWS | n/a | n/a | n/a | Recommendations applied as variable defaults (2026-12-11) | Terraform generated and validated offline; apply pending the user's AWS credentials |
 | U2 Cadastro e credenciais | Approved | Approved | Approved | Approved (resources created by U1b) | Approved (Android pending) |
 | U3 KYC e notificação | Approved | Approved | Approved | Approved (resources created by U1b) | Approved (Android, iOS Appium, device build and kyc:smoke pending) |
 | U4 Acesso | Approved | Approved | Approved | Approved (resources created by U1b) | Approved (Android, iOS Appium and Cognito real checks pending) |

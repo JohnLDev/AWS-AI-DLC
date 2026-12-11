@@ -14,7 +14,9 @@
 - **WAF:** sai do ALB e vai para o CloudFront. As regras definidas no NFR Design não mudam.
 - **ALB:** passa a aceitar só tráfego vindo do CloudFront. Para isso, usa o prefix list gerenciado do CloudFront no security group e um cabeçalho secreto conferido na listener rule.
 
-## Perguntas pendentes (U1b)
+## Perguntas da U1b (recomendações aplicadas no Terraform)
+
+Em 2026-12-11, o usuário pediu o Terraform. As recomendações abaixo viraram os valores padrão das variáveis de `infra/` e podem ser alteradas ali. Detalhes em `aidlc-docs/construction/u1b-infraestrutura/deployment-architecture.md`.
 
 | Pergunta | Recomendação registrada |
 |---|---|
