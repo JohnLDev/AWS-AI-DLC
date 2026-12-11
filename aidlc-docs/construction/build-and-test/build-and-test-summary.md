@@ -35,7 +35,7 @@ Data: 2026-12-11. Cobre as 4 unidades (U1 local, U2, U3 e U4). A infraestrutura 
 - Pendentes, dependentes da U1b: RT-20 (reuso no Cognito real), RT-21 (tempo igual com e sem conta), webhook com o WAF e alarmes. A varredura de segredos no pipeline segue adiada.
 ### Ponta a ponta
 - Appium iOS: U2 passou (11 cenários). U3 e U4: **escritos, não executados**. Android: pendente (JDK 17).
-- Workflow `e2e-native` do GitHub: o último push disparou a execução, e o resultado **não foi analisado**.
+- Workflow `e2e-native` do GitHub: **falha em todos os pushes recentes, inclusive nos que só mudam documentação** (a primeira execução do Android da U2 também nunca foi analisada). Não é um defeito do código novo, mas a causa não foi investigada e o workflow não protege nada até ser corrigido.
 - Aparelho físico (E2E-01 a E2E-03): **não executados** (falta o Modo Desenvolvedor e a validação com a Didit real).
 ## Pendências que impedem declarar o produto pronto
 | Item | Por quê | Quem destrava |

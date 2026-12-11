@@ -35,4 +35,4 @@ Antes do primeiro cenário, confirme com `npm run kyc:smoke` (com autorização)
 ## 3. Verificações no ambiente na AWS (depois da U1b)
 Ver `security-test-instructions.md` (Cognito, WAF, alarmes) e `performance-test-instructions.md`.
 ## Situação nesta rodada
-O Appium do U2 passou no iOS (11 cenários) na construção da U2. Os cenários da U3 e da U4 foram escritos e passam no typecheck, mas **não foram executados**, a pedido do usuário. O Android segue pendente do JDK 17. Os cenários em aparelho físico e na AWS não foram executados.
+O Appium do U2 passou no iOS (11 cenários) na construção da U2. Os cenários da U3 e da U4 foram escritos e passam no typecheck, mas **não foram executados**, a pedido do usuário. O Android segue pendente do JDK 17. O workflow `e2e-native` do GitHub falha em todos os pushes recentes (inclusive os de documentação) e a causa não foi investigada. Os cenários em aparelho físico e na AWS não foram executados.
