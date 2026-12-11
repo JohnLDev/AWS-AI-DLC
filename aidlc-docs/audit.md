@@ -862,3 +862,23 @@ Plano aprovado"
 **AI Response**: Implemented the 28 steps. Backend: config (limits and LOGIN_FAILURE_MIN_MS), log redaction and auth metrics, migration 004 (login_lockouts, refresh_token_families), pure lockout domain (ladder, reservation before the provider call, 24 h decay counted from the end of the last lock, release), IdentityProvider with refresh and revoke (mock with rotation and 10 s grace; Cognito with GetTokensFromRefreshToken and RevokeToken), PgLockoutRepository and PgTokenFamilyRepository, SessionService (reuse beyond 12 s revokes the family), LoginService (per-call non-existent username for unknown CPF, time floor), HomeService, routes (login, refresh, logout, home), AuthCleanupJob (lock 2007) and composition; the U2 account creation now records the token family. App: SignInScreen, SignInPrefillProvider (CPF only in memory, single use), expiredReason in the session, SignOutButton and useSignOut on the KYC and home screens, home with the first name. Appium specs auth.e2e.ts written and type checked but not run (user cancelled simulator runs). Documentation: .env.example, README, code-summary.md with the recorded differences from the design (ownerOf dropped, RevokeToken on the presented token, decay from the end of the lock). Validation (once, at step 28): prettier, lint and typecheck clean; backend 464 unit and property tests (coverage 96.4 percent lines), integration 53 tests, app 126 tests (coverage 97 percent lines). Not run: iOS Appium, device build, kyc:smoke, Cognito real checks (RT-20, RT-21 and the GetTokensFromRefreshToken flow check). services/backend/.env was not opened.
 **Context**: CONSTRUCTION - U4 Acesso - Code Generation complete, awaiting approval.
 ---
+## Construction - U4 Acesso - Code Generation Approval
+**Timestamp**: 2026-12-11T05:20:00Z
+**User Input**: "Aprovado"
+**AI Response**: U4 Code Generation approved. All four units (U1 local, U2, U3, U4) are approved. Starting Build and Test.
+**Context**: CONSTRUCTION - Build and Test start.
+---
+## Build and Test Stage
+**Timestamp**: 2026-12-11T13:20:00Z
+**Build Status**: Success (shared and backend in about 4 s; migrations 001 to 004 applied; prettier, lint and typecheck clean; Docker image built by the pr pipeline on 657e3a4)
+**Test Status**: Pass (shared 92, backend 464, app 126, integration 53; coverage above 80 percent in the 3 workspaces; npm audit with no high or critical findings). Not executed: performance tests, kyc:smoke, Appium for U3 and U4, device build, Cognito real checks (RT-20, RT-21) and the e2e-native workflow result.
+**Files Generated**:
+- build-instructions.md
+- unit-test-instructions.md
+- integration-test-instructions.md
+- performance-test-instructions.md
+- contract-test-instructions.md
+- security-test-instructions.md
+- e2e-test-instructions.md
+- build-and-test-summary.md
+---
