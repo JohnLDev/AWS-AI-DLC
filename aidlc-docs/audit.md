@@ -900,3 +900,9 @@ Plano aprovado"
 **AI Response**: Added variables nat_mode, enable_waf, container_insights, log_retention_days, api and worker cpu and memory, db_backup_retention_days, db_performance_insights, db_enhanced_monitoring and db_skip_final_snapshot (defaults keep the full design). Created infra/environments/workshop/terraform.tfvars (git-ignored) with the test profile and the alert e-mail. Bootstrap applied by the user (state bucket kyc-tfstate-062505871464). Validation: fmt, validate and terraform test (4 runs) pass; terraform plan against the account (read-only) shows 199 resources to add, 0 to change, 0 to destroy. Not applied.
 **Context**: CONSTRUCTION - U1b; awaiting approval to run terraform apply.
 ---
+## Android build local (JDK 17)
+**Timestamp**: 2026-12-11T19:10:00Z
+**User Input**: "Vamos atualizar o JDK" / "Faça o build local com android" / "continue"
+**AI Response**: Installed openjdk@17 (17.0.21.1) with Homebrew, without changing the default JDK or ~/.zshrc. Ran e2e/native/scripts/build-android.sh (expo prebuild for Android, Gradle 9.4.1, compileSdk 37, NDK 27.1, build-tools 37, downloaded by Gradle) with JAVA_HOME on JDK 17, ANDROID_ABIS=arm64-v8a. BUILD SUCCESSFUL in 12m 48s. APK br.com.luby.kyc (release, arm64-v8a, minSdk 24, 63.5 MB) with the Didit SDK compiled, copied to e2e/native/build/android/app-release.apk (git-ignored). Not run: installation on an emulator or device, Appium for Android, real Didit camera flow.
+**Context**: CONSTRUCTION - U3 pending item (Android build) resolved; Android runtime validation pending.
+---
