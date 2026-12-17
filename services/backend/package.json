@@ -18,7 +18,7 @@
     "test:integration": "jest -c jest.integration.config.js --runInBand"
   },
   "dependencies": {
-    "@aws-sdk/client-cognito-identity-provider": "3.1188.0",
+    "@aws-sdk/client-cognito-identity-provider": "3.1189.0",
     "@aws-sdk/client-secrets-manager": "3.1188.0",
     "@aws-sdk/client-ssm": "3.1188.0",
     "@kyc/shared": "0.1.0",
