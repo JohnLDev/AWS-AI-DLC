@@ -3,7 +3,7 @@
 # Imagens fixadas por digest (SECURITY-10). Atualizações vêm pelo Dependabot.
 # Multi-arquitetura: docker buildx build --platform linux/arm64,linux/amd64 -f services/backend/Dockerfile .
 
-FROM node:26-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS build
+FROM node:26-trixie-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS build
 WORKDIR /app
 COPY package.json package-lock.json tsconfig.base.json ./
 COPY packages/shared/package.json packages/shared/
@@ -13,7 +13,7 @@ COPY packages/shared packages/shared
 COPY services/backend services/backend
 RUN npm run build --workspace packages/shared && npm run build --workspace services/backend
 
-FROM node:26-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS prod-deps
+FROM node:26-trixie-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS prod-deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY packages/shared/package.json packages/shared/
